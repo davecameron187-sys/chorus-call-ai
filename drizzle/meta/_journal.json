@@ -15,6 +15,13 @@
       "when": 1774168546094,
       "tag": "0001_hot_invaders",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1774194613686,
+      "tag": "0002_sloppy_zaladane",
+      "breakpoints": true
     }
   ]
 }

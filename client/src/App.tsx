@@ -23,6 +23,7 @@ import ComplianceReports from "./pages/ComplianceReports";
 import RateLimitMonitoring from "./pages/RateLimitMonitoring";
 import OperatorDashboard from "./pages/OperatorDashboard";
 import OperatorLinks from "./pages/OperatorLinks";
+import AdminOperatorDashboard from "./pages/AdminOperatorDashboard";
 
 function Router() {
   // make sure to consider if you need authentication for certain routes
@@ -32,6 +33,7 @@ function Router() {
       <Route path="/dashboard" component={Dashboard} />
       <Route path="/operator-dashboard" component={OperatorDashboard} />
       <Route path="/operator-links" component={OperatorLinks} />
+      <Route path="/admin-operators" component={AdminOperatorDashboard} />
       <Route path="/admin" component={AdminDashboard} />
       <Route path="/api-docs" component={ApiDocs} />
       <Route path="/branding" component={BrandingSettings} />

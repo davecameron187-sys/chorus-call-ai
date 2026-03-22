@@ -267,3 +267,16 @@
 - [x] Update routing to keep demo public and dashboard authenticated
 - [ ] Test operator login and audit trail tracking
 - [ ] Deploy operator dashboard to production
+
+## Phase 33: Audit Logging, Data Isolation, and Admin Dashboard
+- [x] Create auditLog table in database schema
+- [x] Add audit logging functions to db.ts
+- [x] Create audit middleware for tRPC
+- [x] Add audit logging to recording upload procedure
+- [x] Implement operator-specific data isolation in recordings queries
+- [x] Create admin dashboard page with operator activity view (/admin-operators)
+- [x] Add audit log viewer with filtering and search
+- [x] Create operator management interface
+- [ ] Test audit logging for all actions
+- [ ] Test data isolation between operators
+- [ ] Deploy all three features to production

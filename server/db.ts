@@ -1,6 +1,6 @@
-import { eq } from "drizzle-orm";
+import { eq, desc, gte, and } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users, recordings, Recording, InsertRecording, transcriptions, InsertTranscription, sentimentAnalysis, InsertSentimentAnalysis, engagementHeatmaps, InsertEngagementHeatmap, inclusivityMetrics, InsertInclusivityMetrics } from "../drizzle/schema";
+import { InsertUser, users, recordings, Recording, InsertRecording, transcriptions, InsertTranscription, sentimentAnalysis, InsertSentimentAnalysis, engagementHeatmaps, InsertEngagementHeatmap, inclusivityMetrics, InsertInclusivityMetrics, auditLogs, InsertAuditLog } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -176,4 +176,108 @@ export async function getInclusivityMetricsByRecordingId(recordingId: number) {
   if (!db) return undefined;
   const rows = await db.select().from(inclusivityMetrics).where(eq(inclusivityMetrics.recordingId, recordingId)).limit(1);
   return rows[0];
+}
+
+// Audit log queries
+export async function logAuditAction(auditData: {
+  userId: number;
+  action: string;
+  resourceType: string;
+  resourceId?: number;
+  resourceName?: string;
+  details?: any;
+  ipAddress?: string;
+  userAgent?: string;
+  status: "success" | "failure";
+  errorMessage?: string;
+}) {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot log audit: database not available");
+    return;
+  }
+
+  try {
+    await db.insert(auditLogs).values({
+      userId: auditData.userId,
+      action: auditData.action,
+      resourceType: auditData.resourceType,
+      resourceId: auditData.resourceId,
+      resourceName: auditData.resourceName,
+      details: auditData.details,
+      ipAddress: auditData.ipAddress,
+      userAgent: auditData.userAgent,
+      status: auditData.status,
+      errorMessage: auditData.errorMessage,
+    });
+  } catch (error) {
+    console.error("[Database] Failed to log audit action:", error);
+  }
+}
+
+export async function getAuditLogs(filters?: {
+  userId?: number;
+  action?: string;
+  resourceType?: string;
+  startDate?: Date;
+  endDate?: Date;
+  limit?: number;
+  offset?: number;
+}) {
+  const db = await getDb();
+  if (!db) return [];
+
+  let query = db.select().from(auditLogs);
+
+  if (filters?.userId) {
+    query = query.where(eq(auditLogs.userId, filters.userId));
+  }
+  if (filters?.action) {
+    query = query.where(eq(auditLogs.action, filters.action));
+  }
+  if (filters?.resourceType) {
+    query = query.where(eq(auditLogs.resourceType, filters.resourceType));
+  }
+
+  // Add ordering and pagination
+  query = query.orderBy(desc(auditLogs.createdAt));
+  if (filters?.limit) {
+    query = query.limit(filters.limit);
+  }
+  if (filters?.offset) {
+    query = query.offset(filters.offset);
+  }
+
+  return await query;
+}
+
+export async function getOperatorActivitySummary(userId: number, days: number = 7) {
+  const db = await getDb();
+  if (!db) return null;
+
+  const startDate = new Date();
+  startDate.setDate(startDate.getDate() - days);
+
+  const logs = await db
+    .select()
+    .from(auditLogs)
+    .where(and(eq(auditLogs.userId, userId), gte(auditLogs.createdAt, startDate)));
+
+  const actionCounts: Record<string, number> = {};
+  let successCount = 0;
+  let failureCount = 0;
+
+  logs.forEach((log) => {
+    actionCounts[log.action] = (actionCounts[log.action] || 0) + 1;
+    if (log.status === "success") successCount++;
+    else failureCount++;
+  });
+
+  return {
+    totalActions: logs.length,
+    successCount,
+    failureCount,
+    actionCounts,
+    lastActivity: logs[0]?.createdAt,
+  };
 }

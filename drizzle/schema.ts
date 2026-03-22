@@ -122,3 +122,23 @@ export const inclusivityMetrics = mysqlTable("inclusivityMetrics", {
 
 export type InclusivityMetrics = typeof inclusivityMetrics.$inferSelect;
 export type InsertInclusivityMetrics = typeof inclusivityMetrics.$inferInsert;
+/**
+ * Audit log for tracking operator actions
+ */
+export const auditLogs = mysqlTable("auditLogs", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  action: varchar("action", { length: 50 }).notNull(),
+  resourceType: varchar("resourceType", { length: 50 }).notNull(),
+  resourceId: int("resourceId"),
+  resourceName: varchar("resourceName", { length: 255 }),
+  details: json("details"),
+  ipAddress: varchar("ipAddress", { length: 45 }),
+  userAgent: text("userAgent"),
+  status: mysqlEnum("status", ["success", "failure"]).default("success").notNull(),
+  errorMessage: text("errorMessage"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type AuditLog = typeof auditLogs.$inferSelect;
+export type InsertAuditLog = typeof auditLogs.$inferInsert;
