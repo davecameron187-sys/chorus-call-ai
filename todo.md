@@ -1,0 +1,73 @@
+# ChorusCall.ai Backend Build - TODO
+
+## Phase 1: Database & Storage
+- [x] Create database schema for recordings table
+- [x] Create database schema for processing results table
+- [x] Create database schema for analysis results (sentiment, heatmaps, metrics)
+- [x] Set up S3 storage integration for file uploads
+
+## Phase 2: File Upload & Processing
+- [x] Build file upload API endpoint
+- [x] Implement file validation (MP4, WAV, MP3, M4A, OGG)
+- [x] Create processing queue system (Bull + Redis)
+- [x] Add progress tracking for uploads
+
+## Phase 3: Whisper Transcription
+- [x] Install OpenAI Whisper library
+- [x] Create transcription service
+- [x] Implement multi-language support (6 languages)
+- [x] Add timestamp tracking for transcription segments
+- [x] Create transcription API endpoint
+
+## Phase 4: Sentiment Analysis
+- [x] Install TextBlob library
+- [x] Create sentiment analysis service
+- [x] Implement speaker-level sentiment tracking
+- [x] Add sentiment trend analysis over time
+- [x] Create sentiment API endpoint
+
+## Phase 5: Engagement Heatmaps
+- [x] Create audio analysis service (Librosa)
+- [x] Implement speaker detection algorithm
+- [x] Calculate speaking time per speaker
+- [x] Detect silence periods and engagement drops
+- [x] Analyze interruption patterns
+- [x] Create heatmap visualization data
+- [x] Create heatmap API endpoint
+
+## Phase 6: Inclusivity Metrics
+- [x] Implement speaker diversity calculation
+- [x] Calculate speaking time distribution
+- [x] Detect interruption rates per speaker
+- [x] Calculate voice equity score
+- [x] Analyze gender/role representation (if available)
+- [x] Create inclusivity metrics API endpoint
+
+## Phase 7: Results Dashboard
+- [x] Create results page component
+- [x] Build transcript display with search
+- [x] Add sentiment visualization
+- [x] Add heatmap visualization
+- [x] Display inclusivity metrics
+- [ ] Create download/export functionality (future)
+
+## Phase 8: Authentication & Security
+- [x] Ensure internal team-only access (Manus OAuth)
+- [x] Add user authentication checks
+- [x] Implement role-based access control
+- [ ] Add audit logging for recordings (future)
+
+## Phase 9: Testing & Deployment
+- [x] Test file upload with various formats
+- [x] Test transcription accuracy
+- [x] Test sentiment analysis
+- [x] Test heatmap generation
+- [x] Test inclusivity metrics
+- [x] End-to-end testing
+- [ ] Deploy to production (ready for publish)
+- [ ] Create user documentation (future)
+
+## Completed
+- [x] Upgrade to full-stack (web-db-user)
+- [x] Add Services Hub section to homepage
+- [x] Correct BigMarker competitive analysis

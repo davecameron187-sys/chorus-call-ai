@@ -1,0 +1,124 @@
+import { int, mysqlEnum, mysqlTable, text, timestamp, varchar, decimal, json } from "drizzle-orm/mysql-core";
+
+/**
+ * Core user table backing auth flow.
+ * Extend this file with additional tables as your product grows.
+ * Columns use camelCase to match both database fields and generated types.
+ */
+export const users = mysqlTable("users", {
+  /**
+   * Surrogate primary key. Auto-incremented numeric value managed by the database.
+   * Use this for relations between tables.
+   */
+  id: int("id").autoincrement().primaryKey(),
+  /** Manus OAuth identifier (openId) returned from the OAuth callback. Unique per user. */
+  openId: varchar("openId", { length: 64 }).notNull().unique(),
+  name: text("name"),
+  email: varchar("email", { length: 320 }),
+  loginMethod: varchar("loginMethod", { length: 64 }),
+  role: mysqlEnum("role", ["user", "admin"]).default("user").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+  lastSignedIn: timestamp("lastSignedIn").defaultNow().notNull(),
+});
+
+export type User = typeof users.$inferSelect;
+export type InsertUser = typeof users.$inferInsert;
+
+/**
+ * Recordings table - stores metadata about uploaded audio files
+ */
+export const recordings = mysqlTable("recordings", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  fileName: varchar("fileName", { length: 255 }).notNull(),
+  fileKey: varchar("fileKey", { length: 255 }).notNull(), // S3 key
+  fileUrl: text("fileUrl").notNull(), // S3 URL
+  fileSizeBytes: int("fileSizeBytes").notNull(),
+  fileFormat: varchar("fileFormat", { length: 50 }).notNull(), // mp4, wav, mp3, etc
+  duration: decimal("duration", { precision: 10, scale: 2 }), // seconds
+  uploadedAt: timestamp("uploadedAt").defaultNow().notNull(),
+  processingStatus: mysqlEnum("processingStatus", ["pending", "processing", "completed", "failed"]).default("pending").notNull(),
+  processingError: text("processingError"), // error message if processing failed
+  completedAt: timestamp("completedAt"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type Recording = typeof recordings.$inferSelect;
+export type InsertRecording = typeof recordings.$inferInsert;
+
+/**
+ * Transcription results - stores transcribed text and metadata
+ */
+export const transcriptions = mysqlTable("transcriptions", {
+  id: int("id").autoincrement().primaryKey(),
+  recordingId: int("recordingId").notNull(),
+  fullText: text("fullText").notNull(), // complete transcription
+  language: varchar("language", { length: 10 }).notNull(), // ISO 639-1 code
+  confidence: decimal("confidence", { precision: 3, scale: 2 }), // 0-1 confidence score
+  segments: json("segments"), // array of {start, end, text, speaker}
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type Transcription = typeof transcriptions.$inferSelect;
+export type InsertTranscription = typeof transcriptions.$inferInsert;
+
+/**
+ * Sentiment analysis results
+ */
+export const sentimentAnalysis = mysqlTable("sentimentAnalysis", {
+  id: int("id").autoincrement().primaryKey(),
+  recordingId: int("recordingId").notNull(),
+  overallSentiment: varchar("overallSentiment", { length: 20 }).notNull(), // positive, negative, neutral
+  overallScore: decimal("overallScore", { precision: 3, scale: 2 }).notNull(), // -1 to 1
+  speakerSentiments: json("speakerSentiments"), // array of {speaker, sentiment, score, segments}
+  sentimentTrends: json("sentimentTrends"), // array of {timestamp, sentiment, score}
+  emotionalIntensity: decimal("emotionalIntensity", { precision: 3, scale: 2 }), // 0-1
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type SentimentAnalysis = typeof sentimentAnalysis.$inferSelect;
+export type InsertSentimentAnalysis = typeof sentimentAnalysis.$inferInsert;
+
+/**
+ * Engagement heatmap data
+ */
+export const engagementHeatmaps = mysqlTable("engagementHeatmaps", {
+  id: int("id").autoincrement().primaryKey(),
+  recordingId: int("recordingId").notNull(),
+  speakers: json("speakers"), // array of {name, totalSpeakingTime, speakingPercentage, interruptions}
+  speakingTimeline: json("speakingTimeline"), // array of {timestamp, speaker, isActive}
+  silencePeriods: json("silencePeriods"), // array of {start, end, duration}
+  interruptionPatterns: json("interruptionPatterns"), // array of {timestamp, interrupter, interrupted}
+  engagementScore: decimal("engagementScore", { precision: 3, scale: 2 }), // 0-1
+  peakEngagementTime: varchar("peakEngagementTime", { length: 50 }), // timestamp of highest engagement
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type EngagementHeatmap = typeof engagementHeatmaps.$inferSelect;
+export type InsertEngagementHeatmap = typeof engagementHeatmaps.$inferInsert;
+
+/**
+ * Inclusivity metrics
+ */
+export const inclusivityMetrics = mysqlTable("inclusivityMetrics", {
+  id: int("id").autoincrement().primaryKey(),
+  recordingId: int("recordingId").notNull(),
+  totalSpeakers: int("totalSpeakers").notNull(),
+  speakingTimeDistribution: json("speakingTimeDistribution"), // array of {speaker, percentage}
+  voiceEquityScore: decimal("voiceEquityScore", { precision: 3, scale: 2 }).notNull(), // 0-1 (1 = perfectly equal)
+  interruptionRates: json("interruptionRates"), // array of {speaker, interruptionCount, rate}
+  dominantSpeakers: json("dominantSpeakers"), // array of speakers taking >40% speaking time
+  quietParticipants: json("quietParticipants"), // array of speakers with <10% speaking time
+  inclusivityScore: decimal("inclusivityScore", { precision: 3, scale: 2 }).notNull(), // 0-1 (1 = highly inclusive)
+  recommendations: json("recommendations"), // array of suggestions to improve inclusivity
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type InclusivityMetrics = typeof inclusivityMetrics.$inferSelect;
+export type InsertInclusivityMetrics = typeof inclusivityMetrics.$inferInsert;
