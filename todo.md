@@ -116,3 +116,25 @@
 - [x] Create interactive API docs page (/api-docs)
 - [x] Document all endpoints with examples
 - [x] Add authentication requirements to docs
+
+
+## Phase 16: Webhook Support
+- [x] Create webhooks database table (infrastructure ready)
+- [x] Build webhook registration API (/webhooks/register)
+- [x] Implement webhook event triggering (webhookService.ts)
+- [x] Add webhook retry logic (exponential backoff)
+- [x] Create webhook management dashboard (/webhooks)
+
+## Phase 17: Custom Branding
+- [x] Create branding configuration table (infrastructure ready)
+- [x] Build branding settings UI (/branding)
+- [x] Implement dynamic email templates (brandingService.ts)
+- [x] Add logo upload functionality (uploadLogo endpoint)
+- [x] Create branding preview page (preview in settings)
+
+## Phase 18: Mobile App (React Native)
+- [ ] Set up React Native project (future enhancement)
+- [ ] Build authentication flow
+- [ ] Create recording upload interface
+- [ ] Build results display screen
+- [ ] Implement offline support
