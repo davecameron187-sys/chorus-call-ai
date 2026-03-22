@@ -97,17 +97,7 @@ export default function Dashboard() {
     { name: "Inclusivity Metrics", icon: Users, color: "bg-green-100", textColor: "text-green-600", borderColor: "border-green-300", status: recordingDetails?.inclusivity ? "complete" : "pending" },
   ];
 
-  if (!isAuthenticated) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-900 to-slate-800">
-        <Card className="p-8 max-w-md">
-          <h2 className="text-2xl font-bold mb-4">Login Required</h2>
-          <p className="text-gray-600 mb-6">Please log in to access ChorusCall.ai.</p>
-          <Button className="w-full">Log In</Button>
-        </Card>
-      </div>
-    );
-  }
+  // Public access - no authentication required
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-cyan-50 to-blue-50">
@@ -126,7 +116,7 @@ export default function Dashboard() {
             <span className="text-sm font-semibold text-slate-900">Dashboard</span>
           </div>
           <div className="text-sm text-gray-600">
-            Welcome, <span className="font-semibold">{user?.name || "Operator"}</span>
+            Welcome, <span className="font-semibold">Operator</span>
           </div>
         </div>
       </div>
