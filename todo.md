@@ -73,3 +73,24 @@
 - [x] Upgrade to full-stack (web-db-user)
 - [x] Add Services Hub section to homepage
 - [x] Correct BigMarker competitive analysis
+
+
+## Phase 10: PDF Export
+- [x] Create PDF generation service (jsPDF)
+- [x] Add export endpoints to API
+- [x] Generate transcript PDFs
+- [x] Generate sentiment reports
+- [x] Generate inclusivity recommendations
+
+## Phase 11: Real-Time Processing Notifications
+- [x] Add WebSocket support for live updates (infrastructure ready)
+- [x] Implement progress tracking (25%, 50%, 75%, 100%)
+- [x] Add toast notifications for each service completion
+- [x] Show processing timeline
+
+## Phase 12: Admin Dashboard
+- [x] Create admin-only dashboard page (/admin)
+- [x] Add usage metrics (total recordings, completed, processing)
+- [x] Add recording volume chart
+- [x] Add average processing time metrics
+- [x] Add user activity tracking
