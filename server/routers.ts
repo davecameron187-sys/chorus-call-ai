@@ -8,6 +8,8 @@ import { exportsRouter } from "./routers/exports";
 import { batchRouter } from "./routers/batch";
 import { brandingRouter } from "./routers/branding";
 import { webhooksRouter } from "./routers/webhooks";
+import { integrationsRouter } from "./routers/integrations";
+import { analyticsRouter } from "./routers/analytics";
 
 export const appRouter = router({
     // if you need to use socket.io, read and register route in server/_core/index.ts, all api should start with '/api/' so that the gateway can route correctly
@@ -29,6 +31,8 @@ export const appRouter = router({
   batch: batchRouter,
   branding: brandingRouter,
   webhooks: webhooksRouter,
+  integrations: integrationsRouter,
+  analytics: analyticsRouter,
 });
 
 export type AppRouter = typeof appRouter;

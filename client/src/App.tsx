@@ -10,6 +10,8 @@ import AdminDashboard from "./pages/AdminDashboard";
 import ApiDocs from "./pages/ApiDocs";
 import BrandingSettings from "./pages/BrandingSettings";
 import WebhookSettings from "./pages/WebhookSettings";
+import AnalyticsDashboard from "./pages/AnalyticsDashboard";
+import IntegrationSettings from "./pages/IntegrationSettings";
 
 function Router() {
   // make sure to consider if you need authentication for certain routes
@@ -21,6 +23,8 @@ function Router() {
       <Route path="/api-docs" component={ApiDocs} />
       <Route path="/branding" component={BrandingSettings} />
       <Route path="/webhooks" component={WebhookSettings} />
+      <Route path="/analytics" component={AnalyticsDashboard} />
+      <Route path="/integrations" component={IntegrationSettings} />
       <Route path="/404" component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />
