@@ -7,15 +7,18 @@ export type TrpcContext = {
   req: CreateExpressContextOptions["req"];
   res: CreateExpressContextOptions["res"];
   user: User | null;
+  isAuthenticated: boolean;
 };
 
 export async function createContext(
   opts: CreateExpressContextOptions
 ): Promise<TrpcContext> {
   let user: User | null = null;
+  let isAuthenticated = false;
 
   try {
     user = await sdk.authenticateRequest(opts.req);
+    isAuthenticated = true;
   } catch (error) {
     // Authentication is optional for public procedures.
     // Create a default anonymous user for public access
@@ -27,9 +30,11 @@ export async function createContext(
         loginMethod: "public",
       });
       user = await db.getUserByOpenId("anonymous-public-user");
+      isAuthenticated = false;
     } catch (anonError) {
       console.warn("[Context] Failed to create anonymous user:", anonError);
       user = null;
+      isAuthenticated = false;
     }
   }
 
@@ -37,5 +42,6 @@ export async function createContext(
     req: opts.req,
     res: opts.res,
     user,
+    isAuthenticated,
   };
 }

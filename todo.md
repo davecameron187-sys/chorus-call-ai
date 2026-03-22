@@ -256,3 +256,14 @@
 - [x] Test sample recordings load without authentication
 - [x] Verify AI services process for anonymous users
 - [x] Deploy changes to production
+
+## Phase 32: Separate Demo from Operator Dashboard
+- [x] Create separate operator dashboard page (/operator-dashboard)
+- [x] Implement operator authentication (require login)
+- [x] Create individual operator accounts: Graham, Judith, Irene, Denae
+- [x] Add isAuthenticated flag to track OAuth vs anonymous users
+- [x] Create authenticatedProcedure for operator-only routes
+- [x] Generate login links page for each operator (/operator-links)
+- [x] Update routing to keep demo public and dashboard authenticated
+- [ ] Test operator login and audit trail tracking
+- [ ] Deploy operator dashboard to production
