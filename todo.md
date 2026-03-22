@@ -306,3 +306,23 @@
 - [x] Add scheduled reports table and queries
 - [ ] Test all three features
 - [ ] Deploy to production
+
+## Phase 36: Webhook Integrations, Custom PDF Reports, and Anomaly Detection
+- [x] Create webhookConfigs table for Slack/Teams webhook URLs
+- [x] Implement Slack webhook notification service (sendSlackNotification)
+- [x] Implement Teams webhook notification service (sendTeamsNotification)
+- [x] Add webhook test message functionality
+- [x] Create reportTemplates table for custom branding
+- [x] Implement HTML report generation with custom templates
+- [x] Implement CSV report generation
+- [x] Add company logo and branding to reports
+- [x] Create anomalyThresholds table for baseline configuration
+- [x] Create anomalyAlerts table for alert tracking
+- [x] Implement anomaly detection algorithm (detectAnomaly)
+- [x] Add trend detection and rolling average calculations
+- [x] Create severity level classification
+- [ ] Create webhook management UI in admin dashboard
+- [ ] Create template editor UI
+- [ ] Create anomaly detection dashboard
+- [ ] Test all three features
+- [ ] Deploy to production

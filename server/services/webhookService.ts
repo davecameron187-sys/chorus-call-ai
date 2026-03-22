@@ -103,3 +103,141 @@ export async function validateWebhookUrl(url: string): Promise<boolean> {
     return false;
   }
 }
+
+
+// Slack/Teams Notification Functions
+
+export interface NotificationPayload {
+  title: string;
+  message: string;
+  severity?: "low" | "medium" | "high";
+  operatorName?: string;
+  details?: Record<string, any>;
+  actionUrl?: string;
+}
+
+/**
+ * Send notification to Slack webhook
+ */
+export async function sendSlackNotification(
+  webhookUrl: string,
+  payload: NotificationPayload
+): Promise<boolean> {
+  try {
+    const color = getSeverityColor(payload.severity);
+    const slackMessage = {
+      attachments: [
+        {
+          color,
+          title: payload.title,
+          text: payload.message,
+          fields: [
+            {
+              title: "Operator",
+              value: payload.operatorName || "Unknown",
+              short: true,
+            },
+            {
+              title: "Severity",
+              value: payload.severity?.toUpperCase() || "INFO",
+              short: true,
+            },
+            ...(payload.details
+              ? Object.entries(payload.details).map(([key, value]) => ({
+                  title: key,
+                  value: String(value),
+                  short: true,
+                }))
+              : []),
+          ],
+          footer: "ChorusCall.ai",
+          ts: Math.floor(Date.now() / 1000),
+        },
+      ],
+    };
+
+    const response = await axios.post(webhookUrl, slackMessage, {
+      timeout: 10000,
+      headers: { "Content-Type": "application/json" },
+    });
+
+    return response.status >= 200 && response.status < 300;
+  } catch (error) {
+    console.error("[Slack Webhook] Error:", error);
+    return false;
+  }
+}
+
+/**
+ * Send notification to Teams webhook
+ */
+export async function sendTeamsNotification(
+  webhookUrl: string,
+  payload: NotificationPayload
+): Promise<boolean> {
+  try {
+    const themeColor = getSeverityHexColor(payload.severity);
+    const teamsMessage = {
+      "@type": "MessageCard",
+      "@context": "https://schema.org/extensions",
+      summary: payload.title,
+      themeColor,
+      sections: [
+        {
+          activityTitle: payload.title,
+          activitySubtitle: payload.operatorName ? `Operator: ${payload.operatorName}` : "",
+          text: payload.message,
+          facts: [
+            {
+              name: "Severity",
+              value: payload.severity?.toUpperCase() || "INFO",
+            },
+            {
+              name: "Time",
+              value: new Date().toLocaleString(),
+            },
+            ...(payload.details
+              ? Object.entries(payload.details).map(([key, value]) => ({
+                  name: key,
+                  value: String(value),
+                }))
+              : []),
+          ],
+        },
+      ],
+    };
+
+    const response = await axios.post(webhookUrl, teamsMessage, {
+      timeout: 10000,
+      headers: { "Content-Type": "application/json" },
+    });
+
+    return response.status >= 200 && response.status < 300;
+  } catch (error) {
+    console.error("[Teams Webhook] Error:", error);
+    return false;
+  }
+}
+
+/**
+ * Get color code for severity level
+ */
+function getSeverityColor(severity?: string): string {
+  switch (severity) {
+    case "high":
+      return "#dc2626"; // red
+    case "medium":
+      return "#f59e0b"; // amber
+    case "low":
+      return "#10b981"; // green
+    default:
+      return "#3b82f6"; // blue
+  }
+}
+
+/**
+ * Get hex color for severity level
+ */
+function getSeverityHexColor(severity?: string): string {
+  return getSeverityColor(severity);
+}

@@ -206,3 +206,85 @@ export const scheduledReports = mysqlTable("scheduledReports", {
 
 export type ScheduledReport = typeof scheduledReports.$inferSelect;
 export type InsertScheduledReport = typeof scheduledReports.$inferInsert;
+
+
+/**
+ * Webhook configurations for Slack/Teams notifications
+ */
+export const webhookConfigs = mysqlTable("webhookConfigs", {
+  id: int("id").autoincrement().primaryKey(),
+  adminUserId: int("adminUserId").notNull(),
+  platform: varchar("platform", { length: 20 }).notNull(), // "slack", "teams"
+  webhookUrl: text("webhookUrl").notNull(),
+  name: varchar("name", { length: 255 }).notNull(),
+  description: text("description"),
+  isActive: boolean("isActive").default(true).notNull(),
+  testMessageSent: boolean("testMessageSent").default(false).notNull(),
+  lastUsedAt: timestamp("lastUsedAt"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type WebhookConfig = typeof webhookConfigs.$inferSelect;
+export type InsertWebhookConfig = typeof webhookConfigs.$inferInsert;
+
+/**
+ * Custom report templates with branding
+ */
+export const reportTemplates = mysqlTable("reportTemplates", {
+  id: int("id").autoincrement().primaryKey(),
+  adminUserId: int("adminUserId").notNull(),
+  name: varchar("name", { length: 255 }).notNull(),
+  description: text("description"),
+  companyName: varchar("companyName", { length: 255 }),
+  companyLogo: text("companyLogo"), // URL to logo image
+  primaryColor: varchar("primaryColor", { length: 7 }).default("#3b82f6"), // hex color
+  secondaryColor: varchar("secondaryColor", { length: 7 }).default("#1f2937"),
+  footerText: text("footerText"),
+  includeCharts: boolean("includeCharts").default(true).notNull(),
+  includeSummary: boolean("includeSummary").default(true).notNull(),
+  includeOperatorDetails: boolean("includeOperatorDetails").default(true).notNull(),
+  isDefault: boolean("isDefault").default(false).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type ReportTemplate = typeof reportTemplates.$inferSelect;
+export type InsertReportTemplate = typeof reportTemplates.$inferInsert;
+
+/**
+ * Anomaly detection thresholds and baselines
+ */
+export const anomalyThresholds = mysqlTable("anomalyThresholds", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  metricType: varchar("metricType", { length: 50 }).notNull(), // "successRate", "processingTime", "uploadCount"
+  baselineValue: decimal("baselineValue", { precision: 15, scale: 2 }).notNull(),
+  deviationThreshold: decimal("deviationThreshold", { precision: 5, scale: 2 }).default("20").notNull(), // percentage
+  alertEnabled: boolean("alertEnabled").default(true).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type AnomalyThreshold = typeof anomalyThresholds.$inferSelect;
+export type InsertAnomalyThreshold = typeof anomalyThresholds.$inferInsert;
+
+/**
+ * Anomaly detection alerts
+ */
+export const anomalyAlerts = mysqlTable("anomalyAlerts", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  metricType: varchar("metricType", { length: 50 }).notNull(),
+  currentValue: decimal("currentValue", { precision: 15, scale: 2 }).notNull(),
+  baselineValue: decimal("baselineValue", { precision: 15, scale: 2 }).notNull(),
+  deviationPercentage: decimal("deviationPercentage", { precision: 5, scale: 2 }).notNull(),
+  severity: varchar("severity", { length: 20 }).default("medium").notNull(), // "low", "medium", "high"
+  isResolved: boolean("isResolved").default(false).notNull(),
+  resolvedAt: timestamp("resolvedAt"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type AnomalyAlert = typeof anomalyAlerts.$inferSelect;
+export type InsertAnomalyAlert = typeof anomalyAlerts.$inferInsert;
