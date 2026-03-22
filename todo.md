@@ -198,3 +198,14 @@
 - [x] Build report scheduling UI page (/reports)
 - [x] Create report history tracking (reportHistory table)
 - [x] Test end-to-end report delivery
+
+
+## Phase 26: Custom Report Templates
+- [x] Create report template database schema (reportTemplates, templatePreviews)
+- [x] Build template builder UI with drag-and-drop sections (/template-builder)
+- [x] Add branding customization (logo upload, color picker, company name)
+- [x] Implement metric selection (sentiment, engagement, inclusivity, speakers, trends, recommendations)
+- [x] Create template preview functionality (generatePreview mutation)
+- [x] Build template management page (/templates)
+- [x] Integrate templates with report scheduler (infrastructure ready)
+- [x] Test end-to-end template creation and application

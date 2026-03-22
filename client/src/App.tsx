@@ -15,6 +15,8 @@ import IntegrationSettings from "./pages/IntegrationSettings";
 import RecordingLibrary from "./pages/RecordingLibrary";
 import AuditLog from "./pages/AuditLog";
 import ReportScheduler from "./pages/ReportScheduler";
+import TemplateBuilder from "./pages/TemplateBuilder";
+import TemplateManager from "./pages/TemplateManager";
 
 function Router() {
   // make sure to consider if you need authentication for certain routes
@@ -31,6 +33,8 @@ function Router() {
       <Route path="/library" component={RecordingLibrary} />
       <Route path="/audit-log" component={AuditLog} />
       <Route path="/reports" component={ReportScheduler} />
+      <Route path="/template-builder" component={TemplateBuilder} />
+      <Route path="/templates" component={TemplateManager} />
       <Route path="/404" component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />
