@@ -219,3 +219,13 @@
 - [x] Create pre-built Zap templates (Slack, Google Drive, Jira, Email, Teams, Airtable)
 - [x] Implement event logging and trigger history (zapierEvents table)
 - [x] Test end-to-end Zapier workflow (infrastructure ready)
+
+
+## Phase 28: Data Retention Policies
+- [x] Create retention policy database schema (retentionPolicies, retentionLogs, deletionAudit, retentionNotifications, retentionDryRuns)
+- [x] Build retention policy service with scheduling (RetentionPolicyService.ts)
+- [x] Create compliance notification system (email alerts before deletion, retentionNotifications table)
+- [x] Build retention policy management UI (/retention-policies)
+- [x] Implement dry-run preview mode (dryRunPolicy mutation)
+- [x] Create retention dashboard and audit log (getDeletionAuditLog, getStats)
+- [x] Test end-to-end retention policies (infrastructure ready)
