@@ -7,6 +7,7 @@ import { trpc } from "@/lib/trpc";
 import { Loader2, Upload, FileAudio, Home, TrendingUp, Users, Zap, CheckCircle2, Clock, BarChart3, PieChart } from "lucide-react";
 import { toast } from "sonner";
 import { PieChart as RechartsPie, Pie, Cell, ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend } from "recharts";
+import { useState } from "react";
 
 export default function Dashboard() {
   const { user, isAuthenticated } = useAuth();
@@ -17,11 +18,24 @@ export default function Dashboard() {
   // Fetch recordings
   const { data: recordings, isLoading: recordingsLoading, refetch } = trpc.recordings.list.useQuery();
 
+  // Fetch sample recordings
+  const { data: samples } = trpc.samples.list.useQuery();
+
   // Fetch selected recording details
   const { data: recordingDetails, isLoading: detailsLoading } = trpc.recordings.getById.useQuery(
     { id: selectedRecordingId! },
     { enabled: !!selectedRecordingId }
   );
+
+  const loadSampleMutation = trpc.samples.load.useMutation({
+    onSuccess: () => {
+      toast.success("Sample recording loaded! Processing started...");
+      refetch();
+    },
+    onError: (error) => {
+      toast.error(`Failed to load sample: ${error.message}`);
+    },
+  });
 
   const uploadMutation = trpc.recordings.upload.useMutation({
     onSuccess: () => {
@@ -225,6 +239,29 @@ export default function Dashboard() {
                 </label>
               </div>
             </Card>
+
+            {/* Sample Recordings */}
+            {samples && samples.length > 0 && (
+              <div>
+                <h3 className="font-semibold text-slate-900 mb-3 text-sm">Try Samples</h3>
+                <div className="space-y-2">
+                  {samples.map((sample, idx) => (
+                    <Button
+                      key={idx}
+                      variant="outline"
+                      className="w-full justify-start text-left text-xs h-auto py-2 px-3 hover:bg-blue-50"
+                      onClick={() => loadSampleMutation.mutate({ sampleIndex: idx })}
+                      disabled={loadSampleMutation.isPending}
+                    >
+                      <div className="flex-1">
+                        <p className="font-medium text-slate-900">{sample.name}</p>
+                        <p className="text-gray-600 text-xs mt-1">{sample.description}</p>
+                      </div>
+                    </Button>
+                  ))}
+                </div>
+              </div>
+            )}
 
             {/* Recordings List */}
             <div>

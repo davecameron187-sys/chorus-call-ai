@@ -49,6 +49,8 @@
 - [x] Add sentiment visualization
 - [x] Add heatmap visualization
 - [x] Display inclusivity metrics
+- [x] Create sample recordings for testing
+- [x] Add sample loading feature to dashboard
 - [ ] Create download/export functionality (future)
 
 ## Phase 8: Authentication & Security
