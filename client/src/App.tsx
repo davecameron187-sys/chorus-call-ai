@@ -25,6 +25,7 @@ import OperatorDashboard from "./pages/OperatorDashboard";
 import OperatorLinks from "./pages/OperatorLinks";
 import AdminOperatorDashboard from "./pages/AdminOperatorDashboard";
 import AdminEnhancedDashboard from "./pages/AdminEnhancedDashboard";
+import OperatorPerformanceDashboard from "./pages/OperatorPerformanceDashboard";
 
 function Router() {
   // make sure to consider if you need authentication for certain routes
@@ -36,6 +37,7 @@ function Router() {
       <Route path="/operator-links" component={OperatorLinks} />
       <Route path="/admin-operators" component={AdminOperatorDashboard} />
       <Route path="/admin-enhanced" component={AdminEnhancedDashboard} />
+      <Route path="/performance" component={OperatorPerformanceDashboard} />
       <Route path="/admin" component={AdminDashboard} />
       <Route path="/api-docs" component={ApiDocs} />
       <Route path="/branding" component={BrandingSettings} />

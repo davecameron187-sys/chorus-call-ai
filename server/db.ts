@@ -1,6 +1,6 @@
 import { eq, desc, gte, and } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users, recordings, Recording, InsertRecording, transcriptions, InsertTranscription, sentimentAnalysis, InsertSentimentAnalysis, engagementHeatmaps, InsertEngagementHeatmap, inclusivityMetrics, InsertInclusivityMetrics, auditLogs, InsertAuditLog, notifications, InsertNotification } from "../drizzle/schema";
+import { InsertUser, users, recordings, Recording, InsertRecording, transcriptions, InsertTranscription, sentimentAnalysis, InsertSentimentAnalysis, engagementHeatmaps, InsertEngagementHeatmap, inclusivityMetrics, InsertInclusivityMetrics, auditLogs, InsertAuditLog, notifications, InsertNotification, operatorMetrics, InsertOperatorMetrics, scheduledReports, InsertScheduledReport } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -322,4 +322,110 @@ export async function markAllNotificationsAsRead(adminUserId: number) {
   if (!db) return;
 
   await db.update(notifications).set({ isRead: true }).where(eq(notifications.userId, adminUserId));
+}
+
+
+// Operator metrics queries
+export async function upsertOperatorMetrics(userId: number, metrics: Partial<InsertOperatorMetrics>) {
+  const db = await getDb();
+  if (!db) return;
+
+  try {
+    // For now, just insert new metrics
+    await db.insert(operatorMetrics).values({
+      userId,
+      ...metrics,
+    } as InsertOperatorMetrics);
+  } catch (error) {
+    console.error("[Database] Failed to upsert operator metrics:", error);
+  }
+}
+
+export async function getOperatorMetricsForPeriod(userId: number, days: number = 7) {
+  const db = await getDb();
+  if (!db) return [];
+
+  const startDate = new Date();
+  startDate.setDate(startDate.getDate() - days);
+
+  return await db
+    .select()
+    .from(operatorMetrics)
+    .where(and(eq(operatorMetrics.userId, userId), gte(operatorMetrics.date, startDate)))
+    .orderBy(desc(operatorMetrics.date));
+}
+
+export async function getOperatorPerformanceMetrics(userId: number, days: number = 7) {
+  const metrics = await getOperatorMetricsForPeriod(userId, days);
+
+  if (metrics.length === 0) {
+    return {
+      totalRecordings: 0,
+      averageProcessingTime: 0,
+      successRate: 100,
+      failedRecordings: 0,
+      totalUploads: 0,
+      totalDownloads: 0,
+    };
+  }
+
+  const totalRecordings = metrics.reduce((sum, m) => sum + (m.recordingsProcessed || 0), 0);
+  const totalProcessingTime = metrics.reduce((sum, m) => sum + (m.totalProcessingTime || 0), 0);
+  const averageProcessingTime = totalRecordings > 0 ? totalProcessingTime / totalRecordings : 0;
+  const avgSuccessRate =
+    metrics.reduce((sum, m) => sum + parseFloat(m.successRate?.toString() || "100"), 0) / metrics.length;
+  const failedRecordings = metrics.reduce((sum, m) => sum + (m.failedRecordings || 0), 0);
+  const totalUploads = metrics.reduce((sum, m) => sum + (m.uploadCount || 0), 0);
+  const totalDownloads = metrics.reduce((sum, m) => sum + (m.downloadCount || 0), 0);
+
+  return {
+    totalRecordings,
+    averageProcessingTime: Math.round(averageProcessingTime),
+    successRate: Math.round(avgSuccessRate * 100) / 100,
+    failedRecordings,
+    totalUploads,
+    totalDownloads,
+  };
+}
+
+// Scheduled reports queries
+export async function createScheduledReport(report: InsertScheduledReport) {
+  const db = await getDb();
+  if (!db) return;
+
+  try {
+    await db.insert(scheduledReports).values(report);
+  } catch (error) {
+    console.error("[Database] Failed to create scheduled report:", error);
+  }
+}
+
+export async function getScheduledReports(adminUserId?: number) {
+  const db = await getDb();
+  if (!db) return [];
+
+  let query = db.select().from(scheduledReports).where(eq(scheduledReports.isActive, true));
+
+  if (adminUserId) {
+    query = query.where(eq(scheduledReports.adminUserId, adminUserId));
+  }
+
+  return await query.orderBy(desc(scheduledReports.nextSendAt));
+}
+
+export async function updateScheduledReportSentTime(reportId: number) {
+  const db = await getDb();
+  if (!db) return;
+
+  const now = new Date();
+  const nextSendAt = new Date(now);
+  nextSendAt.setDate(nextSendAt.getDate() + 7); // Default to weekly
+
+  await db
+    .update(scheduledReports)
+    .set({
+      lastSentAt: now,
+      nextSendAt,
+    })
+    .where(eq(scheduledReports.id, reportId));
 }

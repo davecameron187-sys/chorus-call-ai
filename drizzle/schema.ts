@@ -165,3 +165,44 @@ export const notifications = mysqlTable("notifications", {
 
 export type Notification = typeof notifications.$inferSelect;
 export type InsertNotification = typeof notifications.$inferInsert;
+
+/**
+ * Operator performance metrics table
+ */
+export const operatorMetrics = mysqlTable("operatorMetrics", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  date: timestamp("date").defaultNow().notNull(),
+  recordingsProcessed: int("recordingsProcessed").default(0).notNull(),
+  totalProcessingTime: int("totalProcessingTime").default(0).notNull(), // in seconds
+  averageProcessingTime: decimal("averageProcessingTime", { precision: 10, scale: 2 }).default("0").notNull(), // in seconds
+  successRate: decimal("successRate", { precision: 5, scale: 2 }).default("100").notNull(), // percentage
+  failedRecordings: int("failedRecordings").default(0).notNull(),
+  averageFileSize: decimal("averageFileSize", { precision: 15, scale: 2 }).default("0").notNull(), // in bytes
+  uploadCount: int("uploadCount").default(0).notNull(),
+  downloadCount: int("downloadCount").default(0).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type OperatorMetrics = typeof operatorMetrics.$inferSelect;
+export type InsertOperatorMetrics = typeof operatorMetrics.$inferInsert;
+
+/**
+ * Scheduled reports table
+ */
+export const scheduledReports = mysqlTable("scheduledReports", {
+  id: int("id").autoincrement().primaryKey(),
+  adminUserId: int("adminUserId").notNull(),
+  reportType: varchar("reportType", { length: 50 }).notNull(), // "compliance", "performance", "audit"
+  frequency: varchar("frequency", { length: 20 }).notNull(), // "daily", "weekly", "monthly"
+  recipientEmails: text("recipientEmails").notNull(), // JSON array of emails
+  lastSentAt: timestamp("lastSentAt"),
+  nextSendAt: timestamp("nextSendAt").notNull(),
+  isActive: boolean("isActive").default(true).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type ScheduledReport = typeof scheduledReports.$inferSelect;
+export type InsertScheduledReport = typeof scheduledReports.$inferInsert;

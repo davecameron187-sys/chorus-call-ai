@@ -120,10 +120,10 @@ export const adminRouter = router({
   /**
    * Get operator activity summary
    */
-  getOperatorActivitySummary: publicProcedure
+  getOperatorPerformanceMetrics: publicProcedure
     .input(z.object({ userId: z.number(), days: z.number().optional().default(7) }))
     .query(async ({ input }) => {
-      return await db.getOperatorActivitySummary(input.userId, input.days);
+      return await db.getOperatorPerformanceMetrics(input.userId, input.days);
     }),
 
   /**
