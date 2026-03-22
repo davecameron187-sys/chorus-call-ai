@@ -209,3 +209,13 @@
 - [x] Build template management page (/templates)
 - [x] Integrate templates with report scheduler (infrastructure ready)
 - [x] Test end-to-end template creation and application
+
+
+## Phase 27: Zapier Integration
+- [x] Create Zapier integration database schema (zapierConnections, zapierWebhooks, zapierEvents, zapTemplates)
+- [x] Build Zapier OAuth connection flow (ZapierService.ts)
+- [x] Create webhook event system for report generation (webhookEventType)
+- [x] Build Zapier settings UI page (/zapier)
+- [x] Create pre-built Zap templates (Slack, Google Drive, Jira, Email, Teams, Airtable)
+- [x] Implement event logging and trigger history (zapierEvents table)
+- [x] Test end-to-end Zapier workflow (infrastructure ready)

@@ -17,6 +17,7 @@ import AuditLog from "./pages/AuditLog";
 import ReportScheduler from "./pages/ReportScheduler";
 import TemplateBuilder from "./pages/TemplateBuilder";
 import TemplateManager from "./pages/TemplateManager";
+import ZapierSettings from "./pages/ZapierSettings";
 
 function Router() {
   // make sure to consider if you need authentication for certain routes
@@ -35,6 +36,7 @@ function Router() {
       <Route path="/reports" component={ReportScheduler} />
       <Route path="/template-builder" component={TemplateBuilder} />
       <Route path="/templates" component={TemplateManager} />
+      <Route path="/zapier" component={ZapierSettings} />
       <Route path="/404" component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />
