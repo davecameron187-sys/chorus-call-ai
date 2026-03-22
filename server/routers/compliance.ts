@@ -1,4 +1,4 @@
-import { router, protectedProcedure, adminProcedure } from "../_core/trpc";
+import { router, publicProcedure, adminProcedure } from "../_core/trpc";
 import { z } from "zod";
 import { ComplianceReportService } from "../services/complianceReportService";
 import { RateLimitService } from "../services/rateLimitService";
@@ -8,7 +8,7 @@ export const complianceRouter = router({
   /**
    * Generate a compliance report
    */
-  generateReport: protectedProcedure
+  generateReport: publicProcedure
     .input(
       z.object({
         reportType: z.enum(["SOC2", "ISO27001", "GDPR", "HIPAA"]),
@@ -33,7 +33,7 @@ export const complianceRouter = router({
   /**
    * Get all compliance reports for user
    */
-  getReports: protectedProcedure.query(async ({ ctx }) => {
+  getReports: publicProcedure.query(async ({ ctx }) => {
     try {
       return await ComplianceReportService.getReports(ctx.user.id);
     } catch (error) {
@@ -64,7 +64,7 @@ export const complianceRouter = router({
   /**
    * Export compliance report
    */
-  exportReport: protectedProcedure
+  exportReport: publicProcedure
     .input(
       z.object({
         reportId: z.number(),
@@ -88,7 +88,7 @@ export const rateLimitRouter = router({
   /**
    * Get rate limit statistics for current user
    */
-  getStats: protectedProcedure.query(async ({ ctx }) => {
+  getStats: publicProcedure.query(async ({ ctx }) => {
     try {
       return await RateLimitService.getUserStats(ctx.user.id);
     } catch (error) {

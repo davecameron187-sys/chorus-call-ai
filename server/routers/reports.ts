@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { protectedProcedure, router } from "../_core/trpc";
+import { publicProcedure, router } from "../_core/trpc";
 import { ReportGenerationService } from "../services/reportGenerationService";
 import { ScheduledReportService } from "../services/scheduledReportService";
 
@@ -7,7 +7,7 @@ export const reportsRouter = router({
   /**
    * Create a new report schedule
    */
-  createSchedule: protectedProcedure
+  createSchedule: publicProcedure
     .input(
       z.object({
         name: z.string().min(1),
@@ -60,7 +60,7 @@ export const reportsRouter = router({
   /**
    * Get all report schedules for current user
    */
-  getSchedules: protectedProcedure.query(async ({ ctx }) => {
+  getSchedules: publicProcedure.query(async ({ ctx }) => {
     if (!ctx.user) {
       throw new Error("User not authenticated");
     }
@@ -97,7 +97,7 @@ export const reportsRouter = router({
   /**
    * Get a specific report schedule
    */
-  getSchedule: protectedProcedure
+  getSchedule: publicProcedure
     .input(z.object({ scheduleId: z.number() }))
     .query(async ({ input, ctx }) => {
       if (!ctx.user) {
@@ -126,7 +126,7 @@ export const reportsRouter = router({
   /**
    * Update a report schedule
    */
-  updateSchedule: protectedProcedure
+  updateSchedule: publicProcedure
     .input(
       z.object({
         scheduleId: z.number(),
@@ -164,7 +164,7 @@ export const reportsRouter = router({
   /**
    * Delete a report schedule
    */
-  deleteSchedule: protectedProcedure
+  deleteSchedule: publicProcedure
     .input(z.object({ scheduleId: z.number() }))
     .mutation(async ({ input, ctx }) => {
       if (!ctx.user) {
@@ -183,7 +183,7 @@ export const reportsRouter = router({
   /**
    * Generate and send report immediately
    */
-  sendNow: protectedProcedure
+  sendNow: publicProcedure
     .input(z.object({ scheduleId: z.number() }))
     .mutation(async ({ input, ctx }) => {
       if (!ctx.user) {
@@ -221,7 +221,7 @@ export const reportsRouter = router({
   /**
    * Get report history
    */
-  getHistory: protectedProcedure
+  getHistory: publicProcedure
     .input(
       z.object({
         scheduleId: z.number().optional(),
@@ -267,7 +267,7 @@ export const reportsRouter = router({
   /**
    * Get report by ID
    */
-  getReport: protectedProcedure
+  getReport: publicProcedure
     .input(z.object({ reportId: z.number() }))
     .query(async ({ input, ctx }) => {
       if (!ctx.user) {
@@ -288,7 +288,7 @@ export const reportsRouter = router({
   /**
    * Download report as PDF
    */
-  downloadPDF: protectedProcedure
+  downloadPDF: publicProcedure
     .input(z.object({ reportId: z.number() }))
     .query(async ({ input, ctx }) => {
       if (!ctx.user) {
@@ -306,7 +306,7 @@ export const reportsRouter = router({
   /**
    * Download report as CSV
    */
-  downloadCSV: protectedProcedure
+  downloadCSV: publicProcedure
     .input(z.object({ reportId: z.number() }))
     .query(async ({ input, ctx }) => {
       if (!ctx.user) {

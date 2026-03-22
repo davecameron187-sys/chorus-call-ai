@@ -1,4 +1,4 @@
-import { router, protectedProcedure } from "../_core/trpc";
+import { router, publicProcedure } from "../_core/trpc";
 import { z } from "zod";
 import { ZapierService } from "../services/zapierService";
 
@@ -12,7 +12,7 @@ export const zapierRouter = router({
   /**
    * Get Zapier OAuth authorization URL
    */
-  getAuthUrl: protectedProcedure.query(({ ctx }) => {
+  getAuthUrl: publicProcedure.query(({ ctx }) => {
     const state = `${ctx.user.id}-${Date.now()}`;
     const authUrl = zapierService.getAuthorizationUrl(state);
     return { authUrl, state };
@@ -21,7 +21,7 @@ export const zapierRouter = router({
   /**
    * Exchange OAuth code for token
    */
-  exchangeCode: protectedProcedure
+  exchangeCode: publicProcedure
     .input(z.object({ code: z.string() }))
     .mutation(async ({ input, ctx }) => {
       try {
@@ -39,14 +39,14 @@ export const zapierRouter = router({
   /**
    * Get list of pre-built Zap templates
    */
-  getTemplates: protectedProcedure.query(() => {
+  getTemplates: publicProcedure.query(() => {
     return ZapierService.getZapTemplates();
   }),
 
   /**
    * Create a new webhook
    */
-  createWebhook: protectedProcedure
+  createWebhook: publicProcedure
     .input(
       z.object({
         webhookUrl: z.string().url(),
@@ -80,7 +80,7 @@ export const zapierRouter = router({
   /**
    * Delete a webhook
    */
-  deleteWebhook: protectedProcedure
+  deleteWebhook: publicProcedure
     .input(z.object({ webhookId: z.string() }))
     .mutation(async ({ input, ctx }) => {
       // TODO: Get Zapier access token from database
@@ -96,7 +96,7 @@ export const zapierRouter = router({
   /**
    * List all webhooks for user
    */
-  listWebhooks: protectedProcedure.query(async ({ ctx }) => {
+  listWebhooks: publicProcedure.query(async ({ ctx }) => {
     // TODO: Get webhooks from database for user
     return [];
   }),
@@ -104,7 +104,7 @@ export const zapierRouter = router({
   /**
    * Get webhook details
    */
-  getWebhook: protectedProcedure
+  getWebhook: publicProcedure
     .input(z.object({ webhookId: z.string() }))
     .query(async ({ input, ctx }) => {
       // TODO: Get webhook from database
@@ -114,7 +114,7 @@ export const zapierRouter = router({
   /**
    * Trigger a webhook manually (for testing)
    */
-  testWebhook: protectedProcedure
+  testWebhook: publicProcedure
     .input(
       z.object({
         webhookId: z.string(),
@@ -138,7 +138,7 @@ export const zapierRouter = router({
   /**
    * Get webhook event history
    */
-  getEventHistory: protectedProcedure
+  getEventHistory: publicProcedure
     .input(
       z.object({
         webhookId: z.string(),
@@ -157,7 +157,7 @@ export const zapierRouter = router({
   /**
    * Retry failed webhook event
    */
-  retryEvent: protectedProcedure
+  retryEvent: publicProcedure
     .input(z.object({ eventId: z.number() }))
     .mutation(async ({ input, ctx }) => {
       // TODO: Get event from database
@@ -171,7 +171,7 @@ export const zapierRouter = router({
   /**
    * Get Zapier connection status
    */
-  getConnectionStatus: protectedProcedure.query(async ({ ctx }) => {
+  getConnectionStatus: publicProcedure.query(async ({ ctx }) => {
     // TODO: Get connection from database
     return {
       isConnected: false,
@@ -183,7 +183,7 @@ export const zapierRouter = router({
   /**
    * Disconnect Zapier
    */
-  disconnect: protectedProcedure.mutation(async ({ ctx }) => {
+  disconnect: publicProcedure.mutation(async ({ ctx }) => {
     // TODO: Get Zapier access token from database
     // TODO: Revoke token
     // TODO: Delete connection from database

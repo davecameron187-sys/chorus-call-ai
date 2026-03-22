@@ -1,12 +1,12 @@
 import { z } from "zod";
-import { protectedProcedure, router } from "../_core/trpc";
+import { publicProcedure, router } from "../_core/trpc";
 import { AuditLogService, createAuditEntry } from "../services/auditLogService";
 
 export const auditLogRouter = router({
   /**
    * Get all audit logs (admin only)
    */
-  getLogs: protectedProcedure
+  getLogs: publicProcedure
     .input(
       z.object({
         action: z.string().optional(),
@@ -34,7 +34,7 @@ export const auditLogRouter = router({
   /**
    * Get user's own audit logs
    */
-  getMyLogs: protectedProcedure
+  getMyLogs: publicProcedure
     .input(
       z.object({
         limit: z.number().default(50),
@@ -51,7 +51,7 @@ export const auditLogRouter = router({
   /**
    * Get logs for a specific resource
    */
-  getResourceLogs: protectedProcedure
+  getResourceLogs: publicProcedure
     .input(
       z.object({
         resourceType: z.string(),
@@ -69,7 +69,7 @@ export const auditLogRouter = router({
   /**
    * Export audit logs as CSV (admin only)
    */
-  exportLogs: protectedProcedure
+  exportLogs: publicProcedure
     .input(
       z.object({
         action: z.string().optional(),
@@ -100,7 +100,7 @@ export const auditLogRouter = router({
   /**
    * Get audit log statistics (admin only)
    */
-  getStatistics: protectedProcedure
+  getStatistics: publicProcedure
     .input(
       z.object({
         startDate: z.date(),
@@ -118,7 +118,7 @@ export const auditLogRouter = router({
   /**
    * Enforce retention policy (admin only)
    */
-  enforceRetention: protectedProcedure
+  enforceRetention: publicProcedure
     .input(
       z.object({
         retentionDays: z.number().default(365),

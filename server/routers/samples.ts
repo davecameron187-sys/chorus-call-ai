@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { protectedProcedure, router } from "../_core/trpc";
+import { publicProcedure, router } from "../_core/trpc";
 import { storagePut } from "../storage";
 import { createRecording } from "../db";
 import { promises as fs } from "fs";
@@ -45,7 +45,7 @@ export const samplesRouter = router({
   /**
    * Get list of available sample recordings
    */
-  list: protectedProcedure.query(async () => {
+  list: publicProcedure.query(async () => {
     return SAMPLE_RECORDINGS.map((sample) => ({
       name: sample.name,
       description: sample.description,
@@ -56,7 +56,7 @@ export const samplesRouter = router({
   /**
    * Load a sample recording for testing
    */
-  load: protectedProcedure
+  load: publicProcedure
     .input(
       z.object({
         sampleIndex: z.number().min(0).max(SAMPLE_RECORDINGS.length - 1),

@@ -1,12 +1,12 @@
 import { z } from "zod";
-import { protectedProcedure, router } from "../_core/trpc";
+import { publicProcedure, router } from "../_core/trpc";
 import { BrandingConfig } from "../services/brandingService";
 
 export const brandingRouter = router({
   /**
    * Get user's branding configuration
    */
-  getConfig: protectedProcedure.query(async ({ ctx }) => {
+  getConfig: publicProcedure.query(async ({ ctx }) => {
     if (!ctx.user) {
       throw new Error("User not authenticated");
     }
@@ -26,7 +26,7 @@ export const brandingRouter = router({
   /**
    * Update branding configuration
    */
-  updateConfig: protectedProcedure
+  updateConfig: publicProcedure
     .input(
       z.object({
         companyName: z.string().optional(),
@@ -60,7 +60,7 @@ export const brandingRouter = router({
   /**
    * Upload company logo
    */
-  uploadLogo: protectedProcedure
+  uploadLogo: publicProcedure
     .input(
       z.object({
         base64: z.string(),
@@ -85,7 +85,7 @@ export const brandingRouter = router({
   /**
    * Preview branded email
    */
-  previewEmail: protectedProcedure
+  previewEmail: publicProcedure
     .input(
       z.object({
         emailType: z.enum(["completion", "batch"]),

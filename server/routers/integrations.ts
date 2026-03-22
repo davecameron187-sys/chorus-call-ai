@@ -1,12 +1,12 @@
 import { z } from "zod";
-import { protectedProcedure, router } from "../_core/trpc";
+import { publicProcedure, router } from "../_core/trpc";
 import { sendSlackNotification, sendTeamsNotification, validateSlackWebhook, validateTeamsWebhook } from "../services/slackTeamsService";
 
 export const integrationsRouter = router({
   /**
    * Configure Slack integration
    */
-  configureSlack: protectedProcedure
+  configureSlack: publicProcedure
     .input(
       z.object({
         webhookUrl: z.string().url(),
@@ -36,7 +36,7 @@ export const integrationsRouter = router({
   /**
    * Configure Teams integration
    */
-  configureTeams: protectedProcedure
+  configureTeams: publicProcedure
     .input(
       z.object({
         webhookUrl: z.string().url(),
@@ -66,7 +66,7 @@ export const integrationsRouter = router({
   /**
    * Send test notification to Slack
    */
-  testSlack: protectedProcedure
+  testSlack: publicProcedure
     .input(
       z.object({
         webhookUrl: z.string().url(),
@@ -94,7 +94,7 @@ export const integrationsRouter = router({
   /**
    * Send test notification to Teams
    */
-  testTeams: protectedProcedure
+  testTeams: publicProcedure
     .input(
       z.object({
         webhookUrl: z.string().url(),
@@ -122,7 +122,7 @@ export const integrationsRouter = router({
   /**
    * Get integration status
    */
-  getStatus: protectedProcedure.query(async ({ ctx }) => {
+  getStatus: publicProcedure.query(async ({ ctx }) => {
     if (!ctx.user) {
       throw new Error("User not authenticated");
     }

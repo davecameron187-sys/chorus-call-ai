@@ -1,4 +1,4 @@
-import { protectedProcedure, router } from "../_core/trpc";
+import { publicProcedure, router } from "../_core/trpc";
 import { z } from "zod";
 import { TemplateBuilderService } from "../services/templateBuilderService";
 
@@ -6,7 +6,7 @@ export const templatesRouter = router({
   /**
    * Get all templates for the current user
    */
-  getAll: protectedProcedure.query(async ({ ctx }) => {
+  getAll: publicProcedure.query(async ({ ctx }) => {
     // TODO: Implement database query to get user's templates
     return [];
   }),
@@ -14,7 +14,7 @@ export const templatesRouter = router({
   /**
    * Get a specific template by ID
    */
-  getById: protectedProcedure.input(z.object({ templateId: z.number() })).query(async ({ input, ctx }) => {
+  getById: publicProcedure.input(z.object({ templateId: z.number() })).query(async ({ input, ctx }) => {
     // TODO: Implement database query to get template by ID
     return null;
   }),
@@ -22,7 +22,7 @@ export const templatesRouter = router({
   /**
    * Create a new template
    */
-  create: protectedProcedure
+  create: publicProcedure
     .input(
       z.object({
         name: z.string().min(1),
@@ -87,7 +87,7 @@ export const templatesRouter = router({
   /**
    * Update an existing template
    */
-  update: protectedProcedure
+  update: publicProcedure
     .input(
       z.object({
         templateId: z.number(),
@@ -137,7 +137,7 @@ export const templatesRouter = router({
   /**
    * Delete a template
    */
-  delete: protectedProcedure.input(z.object({ templateId: z.number() })).mutation(async ({ input, ctx }) => {
+  delete: publicProcedure.input(z.object({ templateId: z.number() })).mutation(async ({ input, ctx }) => {
     try {
       // TODO: Delete template from database
       return {
@@ -152,7 +152,7 @@ export const templatesRouter = router({
   /**
    * Duplicate a template
    */
-  duplicate: protectedProcedure
+  duplicate: publicProcedure
     .input(
       z.object({
         templateId: z.number(),
@@ -175,7 +175,7 @@ export const templatesRouter = router({
   /**
    * Generate preview HTML for a template
    */
-  generatePreview: protectedProcedure
+  generatePreview: publicProcedure
     .input(
       z.object({
         name: z.string(),
@@ -219,14 +219,14 @@ export const templatesRouter = router({
   /**
    * Get default sections for a new template
    */
-  getDefaultSections: protectedProcedure.query(() => {
+  getDefaultSections: publicProcedure.query(() => {
     return TemplateBuilderService.getDefaultSections();
   }),
 
   /**
    * Set a template as default
    */
-  setAsDefault: protectedProcedure.input(z.object({ templateId: z.number() })).mutation(async ({ input, ctx }) => {
+  setAsDefault: publicProcedure.input(z.object({ templateId: z.number() })).mutation(async ({ input, ctx }) => {
     try {
       // TODO: Update database to set template as default
       return {

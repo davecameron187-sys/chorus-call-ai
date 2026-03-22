@@ -1,12 +1,12 @@
 import { z } from "zod";
-import { protectedProcedure, router } from "../_core/trpc";
+import { publicProcedure, router } from "../_core/trpc";
 import { generateReportPDF, generateTranscriptPDF } from "../services/pdfExportService";
 
 export const exportsRouter = router({
   /**
    * Generate and download full analysis report as PDF
    */
-  generateReport: protectedProcedure
+  generateReport: publicProcedure
     .input(
       z.object({
         recordingId: z.number(),
@@ -56,7 +56,7 @@ export const exportsRouter = router({
   /**
    * Generate and download transcript as PDF
    */
-  generateTranscript: protectedProcedure
+  generateTranscript: publicProcedure
     .input(
       z.object({
         recordingId: z.number(),

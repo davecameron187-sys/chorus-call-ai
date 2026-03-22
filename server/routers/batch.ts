@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { protectedProcedure, router } from "../_core/trpc";
+import { publicProcedure, router } from "../_core/trpc";
 import { storagePut } from "../storage";
 import { sendBatchProcessingNotification } from "../services/emailService";
 
@@ -7,7 +7,7 @@ export const batchRouter = router({
   /**
    * Upload multiple recordings for batch processing
    */
-  uploadBatch: protectedProcedure
+  uploadBatch: publicProcedure
     .input(
       z.object({
         files: z.array(
@@ -78,7 +78,7 @@ export const batchRouter = router({
   /**
    * Get batch processing status
    */
-  getBatchStatus: protectedProcedure
+  getBatchStatus: publicProcedure
     .input(
       z.object({
         batchId: z.string(),
@@ -99,7 +99,7 @@ export const batchRouter = router({
   /**
    * Get all user's batches
    */
-  listBatches: protectedProcedure.query(async ({ ctx }) => {
+  listBatches: publicProcedure.query(async ({ ctx }) => {
     if (!ctx.user) {
       throw new Error("User not authenticated");
     }

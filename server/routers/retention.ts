@@ -1,12 +1,12 @@
 import { z } from "zod";
-import { protectedProcedure, router } from "../_core/trpc";
+import { publicProcedure, router } from "../_core/trpc";
 import { RetentionPolicyService } from "../services/retentionPolicyService";
 
 export const retentionRouter = router({
   /**
    * Create a new retention policy
    */
-  createPolicy: protectedProcedure
+  createPolicy: publicProcedure
     .input(
       z.object({
         name: z.string().min(1),
@@ -37,14 +37,14 @@ export const retentionRouter = router({
   /**
    * Get all retention policies for user
    */
-  getPolicies: protectedProcedure.query(async ({ ctx }) => {
+  getPolicies: publicProcedure.query(async ({ ctx }) => {
     return await RetentionPolicyService.getPolicies(ctx.user.id);
   }),
 
   /**
    * Execute a retention policy (dry run)
    */
-  dryRunPolicy: protectedProcedure
+  dryRunPolicy: publicProcedure
     .input(z.object({ policyId: z.number() }))
     .mutation(async ({ input }) => {
       return await RetentionPolicyService.executePolicy(input.policyId, true);
@@ -53,7 +53,7 @@ export const retentionRouter = router({
   /**
    * Execute a retention policy (actual deletion)
    */
-  executePolicy: protectedProcedure
+  executePolicy: publicProcedure
     .input(z.object({ policyId: z.number() }))
     .mutation(async ({ input }) => {
       return await RetentionPolicyService.executePolicy(input.policyId, false);
@@ -62,7 +62,7 @@ export const retentionRouter = router({
   /**
    * Send pre-deletion notifications
    */
-  sendNotifications: protectedProcedure
+  sendNotifications: publicProcedure
     .input(z.object({ policyId: z.number() }))
     .mutation(async ({ input }) => {
       return await RetentionPolicyService.sendPreDeletionNotifications(input.policyId);
@@ -71,7 +71,7 @@ export const retentionRouter = router({
   /**
    * Get deletion audit log
    */
-  getAuditLog: protectedProcedure
+  getAuditLog: publicProcedure
     .input(
       z.object({
         limit: z.number().default(100),
@@ -85,7 +85,7 @@ export const retentionRouter = router({
   /**
    * Pause a retention policy
    */
-  pausePolicy: protectedProcedure
+  pausePolicy: publicProcedure
     .input(z.object({ policyId: z.number() }))
     .mutation(async ({ input }) => {
       return await RetentionPolicyService.pausePolicy(input.policyId);
@@ -94,7 +94,7 @@ export const retentionRouter = router({
   /**
    * Resume a retention policy
    */
-  resumePolicy: protectedProcedure
+  resumePolicy: publicProcedure
     .input(z.object({ policyId: z.number() }))
     .mutation(async ({ input }) => {
       return await RetentionPolicyService.resumePolicy(input.policyId);
@@ -103,7 +103,7 @@ export const retentionRouter = router({
   /**
    * Delete a retention policy
    */
-  deletePolicy: protectedProcedure
+  deletePolicy: publicProcedure
     .input(z.object({ policyId: z.number() }))
     .mutation(async ({ input }) => {
       return await RetentionPolicyService.deletePolicy(input.policyId);
@@ -112,7 +112,7 @@ export const retentionRouter = router({
   /**
    * Get retention statistics
    */
-  getStats: protectedProcedure.query(async ({ ctx }) => {
+  getStats: publicProcedure.query(async ({ ctx }) => {
     return await RetentionPolicyService.getRetentionStats(ctx.user.id);
   }),
 });

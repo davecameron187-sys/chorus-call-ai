@@ -1,12 +1,12 @@
 import { z } from "zod";
-import { protectedProcedure, router } from "../_core/trpc";
+import { publicProcedure, router } from "../_core/trpc";
 import { validateWebhookUrl } from "../services/webhookService";
 
 export const webhooksRouter = router({
   /**
    * Register a new webhook
    */
-  register: protectedProcedure
+  register: publicProcedure
     .input(
       z.object({
         url: z.string().url(),
@@ -42,7 +42,7 @@ export const webhooksRouter = router({
   /**
    * List all webhooks for user
    */
-  list: protectedProcedure.query(async ({ ctx }) => {
+  list: publicProcedure.query(async ({ ctx }) => {
     if (!ctx.user) {
       throw new Error("User not authenticated");
     }
@@ -65,7 +65,7 @@ export const webhooksRouter = router({
   /**
    * Delete a webhook
    */
-  delete: protectedProcedure
+  delete: publicProcedure
     .input(
       z.object({
         webhookId: z.string(),
@@ -86,7 +86,7 @@ export const webhooksRouter = router({
   /**
    * Toggle webhook active status
    */
-  toggle: protectedProcedure
+  toggle: publicProcedure
     .input(
       z.object({
         webhookId: z.string(),
@@ -109,7 +109,7 @@ export const webhooksRouter = router({
   /**
    * Get webhook delivery history
    */
-  getHistory: protectedProcedure
+  getHistory: publicProcedure
     .input(
       z.object({
         webhookId: z.string(),

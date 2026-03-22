@@ -1,12 +1,12 @@
 import { z } from "zod";
-import { protectedProcedure, router } from "../_core/trpc";
+import { publicProcedure, router } from "../_core/trpc";
 import { generateAnalyticsReport, generatePDFReport } from "../services/analyticsService";
 
 export const analyticsRouter = router({
   /**
    * Get analytics dashboard data
    */
-  getDashboard: protectedProcedure
+  getDashboard: publicProcedure
     .input(
       z.object({
         timeRange: z.enum(["7days", "30days", "90days", "all"]).default("30days"),
@@ -58,7 +58,7 @@ export const analyticsRouter = router({
   /**
    * Get sentiment trend data
    */
-  getSentimentTrend: protectedProcedure
+  getSentimentTrend: publicProcedure
     .input(
       z.object({
         days: z.number().default(30),
@@ -81,7 +81,7 @@ export const analyticsRouter = router({
   /**
    * Get engagement trend data
    */
-  getEngagementTrend: protectedProcedure
+  getEngagementTrend: publicProcedure
     .input(
       z.object({
         days: z.number().default(30),
@@ -104,7 +104,7 @@ export const analyticsRouter = router({
   /**
    * Get inclusivity trend data
    */
-  getInclusivityTrend: protectedProcedure
+  getInclusivityTrend: publicProcedure
     .input(
       z.object({
         days: z.number().default(30),
@@ -127,7 +127,7 @@ export const analyticsRouter = router({
   /**
    * Get top speakers
    */
-  getTopSpeakers: protectedProcedure.query(async ({ ctx }) => {
+  getTopSpeakers: publicProcedure.query(async ({ ctx }) => {
     if (!ctx.user) {
       throw new Error("User not authenticated");
     }
@@ -147,7 +147,7 @@ export const analyticsRouter = router({
   /**
    * Export analytics as PDF
    */
-  exportPDF: protectedProcedure.mutation(async ({ ctx }) => {
+  exportPDF: publicProcedure.mutation(async ({ ctx }) => {
     if (!ctx.user) {
       throw new Error("User not authenticated");
     }
@@ -178,7 +178,7 @@ export const analyticsRouter = router({
   /**
    * Export analytics as CSV
    */
-  exportCSV: protectedProcedure.mutation(async ({ ctx }) => {
+  exportCSV: publicProcedure.mutation(async ({ ctx }) => {
     if (!ctx.user) {
       throw new Error("User not authenticated");
     }

@@ -1,11 +1,11 @@
 import { z } from "zod";
-import { protectedProcedure, router } from "../_core/trpc";
+import { publicProcedure, router } from "../_core/trpc";
 
 export const libraryRouter = router({
   /**
    * Get all recordings for current user
    */
-  getRecordings: protectedProcedure
+  getRecordings: publicProcedure
     .input(
       z.object({
         search: z.string().optional(),
@@ -85,7 +85,7 @@ export const libraryRouter = router({
   /**
    * Get recording details
    */
-  getRecording: protectedProcedure
+  getRecording: publicProcedure
     .input(z.object({ id: z.number() }))
     .query(async ({ input, ctx }) => {
       if (!ctx.user) {
@@ -114,7 +114,7 @@ export const libraryRouter = router({
   /**
    * Re-run analysis on existing recording
    */
-  rerunAnalysis: protectedProcedure
+  rerunAnalysis: publicProcedure
     .input(z.object({ recordingId: z.number() }))
     .mutation(async ({ input, ctx }) => {
       if (!ctx.user) {
@@ -134,7 +134,7 @@ export const libraryRouter = router({
   /**
    * Compare two recordings
    */
-  compareRecordings: protectedProcedure
+  compareRecordings: publicProcedure
     .input(
       z.object({
         recordingId1: z.number(),
@@ -178,7 +178,7 @@ export const libraryRouter = router({
   /**
    * Export recording as archive
    */
-  exportRecording: protectedProcedure
+  exportRecording: publicProcedure
     .input(
       z.object({
         recordingId: z.number(),
@@ -201,7 +201,7 @@ export const libraryRouter = router({
   /**
    * Delete recording (soft delete)
    */
-  deleteRecording: protectedProcedure
+  deleteRecording: publicProcedure
     .input(z.object({ recordingId: z.number() }))
     .mutation(async ({ input, ctx }) => {
       if (!ctx.user) {
@@ -220,7 +220,7 @@ export const libraryRouter = router({
   /**
    * Get library statistics
    */
-  getStatistics: protectedProcedure.query(async ({ ctx }) => {
+  getStatistics: publicProcedure.query(async ({ ctx }) => {
     if (!ctx.user) {
       throw new Error("User not authenticated");
     }
