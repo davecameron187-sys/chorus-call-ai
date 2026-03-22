@@ -252,4 +252,7 @@
 - [x] Verify dashboard works without authentication
 - [x] Verify admin dashboard is publicly accessible
 - [x] Verify homepage is publicly accessible
+- [x] Create anonymous user for public access (context.ts)
+- [x] Test sample recordings load without authentication
+- [x] Verify AI services process for anonymous users
 - [x] Deploy changes to production
