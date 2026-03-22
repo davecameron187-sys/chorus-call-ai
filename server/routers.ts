@@ -5,6 +5,7 @@ import { publicProcedure, router } from "./_core/trpc";
 import { recordingsRouter } from "./routers/recordings";
 import { samplesRouter } from "./routers/samples";
 import { exportsRouter } from "./routers/exports";
+import { batchRouter } from "./routers/batch";
 
 export const appRouter = router({
     // if you need to use socket.io, read and register route in server/_core/index.ts, all api should start with '/api/' so that the gateway can route correctly
@@ -23,6 +24,7 @@ export const appRouter = router({
   recordings: recordingsRouter,
   samples: samplesRouter,
   exports: exportsRouter,
+  batch: batchRouter,
 });
 
 export type AppRouter = typeof appRouter;
