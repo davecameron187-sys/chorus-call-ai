@@ -4,12 +4,16 @@ import { Card } from "@/components/ui/card";
 import { trpc } from "@/lib/trpc";
 import { Loader2, LogOut, Users, Activity, TrendingUp, Clock, AlertCircle, Bell, Download, Settings, FileText, Download as DownloadIcon } from "lucide-react";
 import { useState } from "react";
+import { WebhookManager } from "@/components/WebhookManager";
+import { ReportTemplateEditor } from "@/components/ReportTemplateEditor";
+import { AnomalyDetectionDashboard } from "@/components/AnomalyDetectionDashboard";
 
 export default function AdminEnhancedDashboard() {
   const { user, isAuthenticated, loading, logout } = useAuth({ redirectOnUnauthenticated: true });
   const [selectedOperatorId, setSelectedOperatorId] = useState<number | null>(null);
   const [showNotifications, setShowNotifications] = useState(false);
   const [exportFormat, setExportFormat] = useState<"csv" | "html">("csv");
+  const [activeTab, setActiveTab] = useState<"overview" | "webhooks" | "reports" | "anomalies">("overview");
 
   // Mock notifications
   const [notifications] = useState([
@@ -118,6 +122,31 @@ export default function AdminEnhancedDashboard() {
       </div>
 
       <div className="max-w-7xl mx-auto px-6 py-8">
+        {/* Tab Navigation */}
+        <div className="flex gap-4 mb-8 border-b border-slate-200">
+          {[
+            { id: "overview", label: "Overview" },
+            { id: "webhooks", label: "Webhooks" },
+            { id: "reports", label: "Reports" },
+            { id: "anomalies", label: "Anomalies" },
+          ].map((tab) => (
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id as any)}
+              className={`px-4 py-3 font-medium border-b-2 transition-colors ${
+                activeTab === tab.id
+                  ? "border-blue-600 text-blue-600"
+                  : "border-transparent text-slate-600 hover:text-slate-900"
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+
+        {/* Tab Content */}
+        {activeTab === "overview" && (
+          <>
         {/* Export Controls */}
         <Card className="p-6 bg-white mb-8">
           <div className="flex items-center justify-between">
@@ -289,6 +318,12 @@ export default function AdminEnhancedDashboard() {
             )}
           </div>
         </div>
+          </>
+        )}
+
+        {activeTab === "webhooks" && <WebhookManager />}
+        {activeTab === "reports" && <ReportTemplateEditor />}
+        {activeTab === "anomalies" && <AnomalyDetectionDashboard />}
       </div>
     </div>
   );
