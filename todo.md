@@ -280,3 +280,16 @@
 - [ ] Test audit logging for all actions
 - [ ] Test data isolation between operators
 - [ ] Deploy all three features to production
+
+## Phase 34: Real-Time Notifications, Audit Export, and Role-Based Permissions
+- [x] Create notification system for critical operator actions
+- [x] Add real-time alerts to admin dashboard (/admin-enhanced)
+- [x] Implement CSV export for audit logs
+- [x] Implement HTML export for audit logs (with PDF-ready styling)
+- [x] Create role enum (view-only, editor, admin)
+- [x] Add role field to users table and operatorType field
+- [x] Implement role-based access control middleware
+- [x] Create role management UI in admin dashboard
+- [x] Create admin router with notification and export procedures
+- [ ] Test all three features
+- [ ] Deploy to production

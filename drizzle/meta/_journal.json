@@ -22,6 +22,13 @@
       "when": 1774194613686,
       "tag": "0002_sloppy_zaladane",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "5",
+      "when": 1774196635477,
+      "tag": "0003_elite_hardball",
+      "breakpoints": true
     }
   ]
 }

@@ -1,6 +1,6 @@
 import { eq, desc, gte, and } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users, recordings, Recording, InsertRecording, transcriptions, InsertTranscription, sentimentAnalysis, InsertSentimentAnalysis, engagementHeatmaps, InsertEngagementHeatmap, inclusivityMetrics, InsertInclusivityMetrics, auditLogs, InsertAuditLog } from "../drizzle/schema";
+import { InsertUser, users, recordings, Recording, InsertRecording, transcriptions, InsertTranscription, sentimentAnalysis, InsertSentimentAnalysis, engagementHeatmaps, InsertEngagementHeatmap, inclusivityMetrics, InsertInclusivityMetrics, auditLogs, InsertAuditLog, notifications, InsertNotification } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -280,4 +280,46 @@ export async function getOperatorActivitySummary(userId: number, days: number = 
     actionCounts,
     lastActivity: logs[0]?.createdAt,
   };
+}
+
+// Notification queries
+export async function createNotification(notification: InsertNotification) {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot create notification: database not available");
+    return;
+  }
+
+  try {
+    await db.insert(notifications).values(notification);
+  } catch (error) {
+    console.error("[Database] Failed to create notification:", error);
+  }
+}
+
+export async function getAdminNotifications(adminUserId: number, unreadOnly: boolean = false) {
+  const db = await getDb();
+  if (!db) return [];
+
+  let query = db.select().from(notifications).where(eq(notifications.userId, adminUserId));
+
+  if (unreadOnly) {
+    query = query.where(eq(notifications.isRead, false));
+  }
+
+  return await query.orderBy(desc(notifications.createdAt)).limit(50);
+}
+
+export async function markNotificationAsRead(notificationId: number) {
+  const db = await getDb();
+  if (!db) return;
+
+  await db.update(notifications).set({ isRead: true }).where(eq(notifications.id, notificationId));
+}
+
+export async function markAllNotificationsAsRead(adminUserId: number) {
+  const db = await getDb();
+  if (!db) return;
+
+  await db.update(notifications).set({ isRead: true }).where(eq(notifications.userId, adminUserId));
 }
