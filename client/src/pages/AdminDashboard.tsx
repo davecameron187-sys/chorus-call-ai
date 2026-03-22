@@ -1,4 +1,4 @@
-import { useAuth } from "@/_core/hooks/useAuth";
+// import { useAuth } from "@/_core/hooks/useAuth"; // Removed for public access
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -7,40 +7,13 @@ import { Home, Users, FileAudio, Clock, TrendingUp, BarChart3 } from "lucide-rea
 import { LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
 
 export default function AdminDashboard() {
-  const { user, isAuthenticated } = useAuth();
+  // Removed authentication check for public access
   const [, navigate] = useLocation();
 
   // Fetch recordings for analytics
   const { data: recordings } = trpc.recordings.list.useQuery();
 
-  // Check if user is admin
-  const isAdmin = user?.role === "admin";
-
-  if (!isAuthenticated) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-900 to-slate-800">
-        <Card className="p-8 max-w-md">
-          <h2 className="text-2xl font-bold mb-4">Login Required</h2>
-          <p className="text-gray-600 mb-6">Please log in to access the admin dashboard.</p>
-          <Button className="w-full">Log In</Button>
-        </Card>
-      </div>
-    );
-  }
-
-  if (!isAdmin) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-900 to-slate-800">
-        <Card className="p-8 max-w-md text-center">
-          <h2 className="text-2xl font-bold mb-4">Access Denied</h2>
-          <p className="text-gray-600 mb-6">You don't have permission to access the admin dashboard.</p>
-          <Button onClick={() => navigate("/")} className="w-full">
-            Go Home
-          </Button>
-        </Card>
-      </div>
-    );
-  }
+  // Public access - no authentication required
 
   // Calculate metrics
   const totalRecordings = recordings?.length || 0;

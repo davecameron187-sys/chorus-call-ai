@@ -2,7 +2,7 @@ import { ArrowRight, TrendingUp, Shield, Zap, CheckCircle2, BarChart3, Users, Ta
 import { useState } from "react";
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
-import { useAuth } from "@/_core/hooks/useAuth";
+// import { useAuth } from "@/_core/hooks/useAuth"; // Removed for public access
 
 const Card = ({ children, className = "" }: { children: React.ReactNode; className?: string }) => (
   <div className={`rounded-lg ${className}`}>{children}</div>
@@ -10,9 +10,7 @@ const Card = ({ children, className = "" }: { children: React.ReactNode; classNa
 
 export default function Home() {
   const [, navigate] = useLocation();
-  // The userAuth hooks provides authentication state
-  // To implement login/logout functionality, simply call logout() or redirect to getLoginUrl()
-  const { user, loading, error, isAuthenticated, logout } = useAuth();
+  // Removed authentication for public access
 
   const [activeTab, setActiveTab] = useState('transcription');
   const [activeFinancialTab, setActiveFinancialTab] = useState('overview');
