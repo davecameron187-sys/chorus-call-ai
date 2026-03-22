@@ -19,6 +19,8 @@ import TemplateBuilder from "./pages/TemplateBuilder";
 import TemplateManager from "./pages/TemplateManager";
 import ZapierSettings from "./pages/ZapierSettings";
 import RetentionPolicies from "./pages/RetentionPolicies";
+import ComplianceReports from "./pages/ComplianceReports";
+import RateLimitMonitoring from "./pages/RateLimitMonitoring";
 
 function Router() {
   // make sure to consider if you need authentication for certain routes
@@ -39,6 +41,8 @@ function Router() {
       <Route path="/templates" component={TemplateManager} />
       <Route path="/zapier" component={ZapierSettings} />
       <Route path="/retention-policies" component={RetentionPolicies} />
+      <Route path="/compliance-reports" component={ComplianceReports} />
+      <Route path="/rate-limit-monitoring" component={RateLimitMonitoring} />
       <Route path="/404" component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />

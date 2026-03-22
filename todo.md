@@ -229,3 +229,18 @@
 - [x] Implement dry-run preview mode (dryRunPolicy mutation)
 - [x] Create retention dashboard and audit log (getDeletionAuditLog, getStats)
 - [x] Test end-to-end retention policies (infrastructure ready)
+
+
+## Phase 29: Compliance Reports
+- [x] Create compliance report database schema (complianceReports, rateLimitLogs, rateLimitPolicies)
+- [x] Build compliance report generation service (SOC2, ISO 27001, GDPR, HIPAA templates)
+- [x] Create compliance reports UI page (/compliance-reports)
+- [x] Add report export functionality (PDF, HTML)
+- [x] Implement report scheduling and email delivery (infrastructure ready)
+
+## Phase 30: API Rate Limiting
+- [x] Implement rate limiting middleware for tRPC (RateLimitService.ts)
+- [x] Add per-user rate limits (requests per minute/hour/day)
+- [x] Add per-IP rate limits (rateLimitLogs table)
+- [x] Create rate limit monitoring dashboard (/rate-limit-monitoring)
+- [x] Add rate limit alerts and notifications (rateLimitAlerts table)
