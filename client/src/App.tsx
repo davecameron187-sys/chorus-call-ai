@@ -14,6 +14,7 @@ import AnalyticsDashboard from "./pages/AnalyticsDashboard";
 import IntegrationSettings from "./pages/IntegrationSettings";
 import RecordingLibrary from "./pages/RecordingLibrary";
 import AuditLog from "./pages/AuditLog";
+import ReportScheduler from "./pages/ReportScheduler";
 
 function Router() {
   // make sure to consider if you need authentication for certain routes
@@ -29,6 +30,7 @@ function Router() {
       <Route path="/integrations" component={IntegrationSettings} />
       <Route path="/library" component={RecordingLibrary} />
       <Route path="/audit-log" component={AuditLog} />
+      <Route path="/reports" component={ReportScheduler} />
       <Route path="/404" component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />

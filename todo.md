@@ -189,3 +189,12 @@
 - [x] Add filtering by user, action, date
 - [x] Create audit log export (CSV)
 - [x] Implement retention policies (enforceRetention)
+
+
+## Phase 25: Scheduled Report Delivery
+- [x] Create report schedule database schema (reportSchedules, reportHistory, reportTemplates)
+- [x] Build report generation service (ReportGenerationService.ts)
+- [x] Create scheduled job processor (node-cron, ScheduledReportService.ts)
+- [x] Build report scheduling UI page (/reports)
+- [x] Create report history tracking (reportHistory table)
+- [x] Test end-to-end report delivery

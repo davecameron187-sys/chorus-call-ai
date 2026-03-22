@@ -12,6 +12,7 @@ import { integrationsRouter } from "./routers/integrations";
 import { analyticsRouter } from "./routers/analytics";
 import { auditLogRouter } from "./routers/auditLog";
 import { libraryRouter } from "./routers/library";
+import { reportsRouter } from "./routers/reports";
 
 export const appRouter = router({
     // if you need to use socket.io, read and register route in server/_core/index.ts, all api should start with '/api/' so that the gateway can route correctly
@@ -37,6 +38,7 @@ export const appRouter = router({
   analytics: analyticsRouter,
   auditLog: auditLogRouter,
   library: libraryRouter,
+  reports: reportsRouter,
 });
 
 export type AppRouter = typeof appRouter;
