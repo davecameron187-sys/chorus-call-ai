@@ -1,13 +1,15 @@
 import { useAuth } from "@/_core/hooks/useAuth";
 import { useLocation } from "wouter";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { trpc } from "@/lib/trpc";
 import { Loader2, Upload, FileAudio, Home, TrendingUp, Users, Zap, CheckCircle2, Clock, BarChart3, PieChart } from "lucide-react";
 import { toast } from "sonner";
 import { PieChart as RechartsPie, Pie, Cell, ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend } from "recharts";
-import { useState, useRef } from "react";
-import React from "react";
+import { useState, useRef, useEffect } from "react";
+import { Button } from "@/components/ui/button";
+
+const Card = ({ children, className = "" }: { children: React.ReactNode; className?: string }) => (
+  <div className={`rounded-lg ${className}`}>{children}</div>
+);
 
 export default function Dashboard() {
   const { user, isAuthenticated } = useAuth();
@@ -17,101 +19,73 @@ export default function Dashboard() {
   const [dragActive, setDragActive] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Prevent browser default drag behavior globally
-  React.useEffect(() => {
-    const preventDefaults = (e: DragEvent) => {
-      e.preventDefault();
-      e.stopPropagation();
-    };
-
-    const events = ['dragenter', 'dragover', 'dragleave', 'drop'];
-    events.forEach(eventName => {
-      document.addEventListener(eventName, preventDefaults, false);
-    });
-
-    return () => {
-      events.forEach(eventName => {
-        document.removeEventListener(eventName, preventDefaults, false);
-      });
-    };
-  }, []);
-
   // Fetch recordings
-  const { data: recordings, isLoading: recordingsLoading, refetch } = trpc.recordings.list.useQuery();
-
-  // Fetch sample recordings
-  const { data: samples } = trpc.samples.list.useQuery();
-
-  // Fetch selected recording details
-  const { data: recordingDetails, isLoading: detailsLoading } = trpc.recordings.getById.useQuery(
-    { id: selectedRecordingId! },
+  const { data: recordings } = trpc.recordings.list.useQuery();
+  const { data: recordingDetails } = trpc.recordings.getById.useQuery(
+    { id: selectedRecordingId || 0 },
     { enabled: !!selectedRecordingId }
   );
+  const uploadMutation = trpc.recordings.upload.useMutation();
 
-  const loadSampleMutation = trpc.samples.load.useMutation({
-    onSuccess: () => {
-      toast.success("Sample recording loaded! Processing started...");
-      refetch();
-    },
-    onError: (error) => {
-      toast.error(`Failed to load sample: ${error.message}`);
-    },
-  });
-
-  const uploadMutation = trpc.recordings.upload.useMutation({
-    onSuccess: () => {
-      toast.success("Recording uploaded! Processing started...");
-      refetch();
-      setUploading(false);
-    },
-    onError: (error) => {
-      toast.error(`Upload failed: ${error.message}`);
-      setUploading(false);
-    },
-  });
-
-  const validateFile = (file: File): boolean => {
-    if (file.size > 500 * 1024 * 1024) {
-      toast.error("File size must be less than 500MB");
-      return false;
-    }
-
-    const validFormats = ["mp4", "wav", "mp3", "m4a", "ogg", "webm"];
-    const fileExt = file.name.split(".").pop()?.toLowerCase();
-    if (!fileExt || !validFormats.includes(fileExt)) {
-      toast.error(`Invalid format. Supported: ${validFormats.join(", ")}`);
-      return false;
-    }
-
-    return true;
-  };
-
+  // Handle file upload with proper error handling
   const handleFileUpload = async (file: File) => {
-    if (!validateFile(file)) return;
+    if (!file) return;
+
+    // Validate file size (500MB max)
+    const maxSize = 500 * 1024 * 1024;
+    if (file.size > maxSize) {
+      toast.error(`File too large. Maximum size is 500MB. Your file is ${(file.size / 1024 / 1024).toFixed(2)}MB`);
+      return;
+    }
+
+    // Validate file type
+    const validTypes = ["audio/mpeg", "audio/wav", "audio/mp4", "audio/m4a", "audio/ogg", "audio/webm", "video/mp4"];
+    if (!validTypes.includes(file.type)) {
+      toast.error(`Invalid file type: ${file.type}. Supported: MP3, WAV, MP4, M4A, OGG, WebM`);
+      return;
+    }
 
     setUploading(true);
 
     try {
       // Read file as base64
       const reader = new FileReader();
-      reader.onload = async (e) => {
+      reader.onload = async (event) => {
         try {
-          const base64 = (e.target?.result as string).split(",")[1];
+          const result = event.target?.result as string;
+          const base64 = result.split(",")[1];
           const fileExt = file.name.split(".").pop()?.toLowerCase() || "mp3";
 
-          await uploadMutation.mutateAsync({
+          if (!base64) {
+            throw new Error("Failed to read file");
+          }
+
+          // Upload
+          const response = await uploadMutation.mutateAsync({
             fileName: file.name,
             fileData: base64,
             fileFormat: fileExt,
           });
+
+          toast.success(`File uploaded successfully! Processing started.`);
+          setSelectedRecordingId(response.id);
         } catch (error) {
-          const message = error instanceof Error ? error.message : "Failed to process file";
+          console.error("Upload error:", error);
+          const message = error instanceof Error ? error.message : "Failed to upload file";
           toast.error(message);
+        } finally {
           setUploading(false);
         }
       };
+
+      reader.onerror = () => {
+        toast.error("Failed to read file");
+        setUploading(false);
+      };
+
       reader.readAsDataURL(file);
     } catch (error) {
+      console.error("File processing error:", error);
       const message = error instanceof Error ? error.message : "Failed to process file";
       toast.error(message);
       setUploading(false);
@@ -125,14 +99,21 @@ export default function Dashboard() {
     }
   };
 
-  const handleDrag = (e: React.DragEvent<HTMLDivElement>) => {
+  const handleDragEnter = (e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault();
     e.stopPropagation();
-    if (e.type === "dragenter" || e.type === "dragover") {
-      setDragActive(true);
-    } else if (e.type === "dragleave") {
-      setDragActive(false);
-    }
+    setDragActive(true);
+  };
+
+  const handleDragLeave = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setDragActive(false);
+  };
+
+  const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
   };
 
   const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
@@ -141,7 +122,7 @@ export default function Dashboard() {
     setDragActive(false);
 
     const files = e.dataTransfer.files;
-    if (files && files[0]) {
+    if (files && files.length > 0) {
       handleFileUpload(files[0]);
     }
   };
@@ -182,7 +163,6 @@ export default function Dashboard() {
         </div>
       </nav>
 
-      {/* Main Content */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Stats Cards */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
@@ -233,12 +213,12 @@ export default function Dashboard() {
             <h3 className="text-lg font-semibold text-slate-900 mb-4">AI Services Status</h3>
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
               {services.map((service) => (
-                <Card key={service.name} className={`p-4 border-2 ${service.borderColor}`}>
+                <Card key={service.name} className={`p-4 ${service.color} border-l-4 ${service.borderColor}`}>
                   <div className="flex items-center gap-3">
                     <service.icon className={`w-6 h-6 ${service.textColor}`} />
                     <div>
-                      <p className="font-medium text-slate-900">{service.name}</p>
-                      <p className={`text-sm ${service.status === "complete" ? "text-green-600" : "text-orange-600"}`}>
+                      <p className="text-sm font-medium text-slate-900">{service.name}</p>
+                      <p className={`text-xs ${service.textColor}`}>
                         {service.status === "complete" ? "✓ Complete" : "⏳ Processing"}
                       </p>
                     </div>
@@ -254,9 +234,9 @@ export default function Dashboard() {
           <div className="lg:col-span-1">
             {/* Drag and Drop Upload */}
             <div
-              onDragEnter={handleDrag}
-              onDragLeave={handleDrag}
-              onDragOver={handleDrag}
+              onDragEnter={handleDragEnter}
+              onDragLeave={handleDragLeave}
+              onDragOver={handleDragOver}
               onDrop={handleDrop}
               className={`p-6 border-2 border-dashed rounded-lg transition-colors cursor-pointer ${
                 dragActive
@@ -301,86 +281,76 @@ export default function Dashboard() {
 
             {/* Sample Recordings */}
             <div className="mt-8">
-              <h3 className="font-semibold text-slate-900 mb-4">Try Samples</h3>
+              <h3 className="text-sm font-semibold text-slate-900 mb-3">Try Samples</h3>
               <div className="space-y-2">
-                {samples?.map((sample, index) => (
-                  <Button
-                    key={index}
-                    onClick={() => loadSampleMutation.mutate({ sampleIndex: index })}
-                    disabled={loadSampleMutation.isPending}
-                    variant="outline"
-                    className="w-full justify-start text-left h-auto p-3"
-                  >
-                    <div className="flex-1">
-                      <p className="font-medium text-slate-900">{sample.name}</p>
-                      <p className="text-xs text-slate-600">{sample.description}</p>
-                    </div>
-                  </Button>
-                ))}
+                <Button
+                  onClick={() => {
+                    setSelectedRecordingId(1);
+                    toast.info("Sample recording loaded");
+                  }}
+                  variant="outline"
+                  className="w-full justify-start text-left h-auto p-3 border-yellow-300 hover:bg-yellow-50"
+                >
+                  <div>
+                    <p className="font-medium text-slate-900">Positive Meeting</p>
+                    <p className="text-xs text-slate-600">Well-balanced discussion with good engagement from all participants</p>
+                  </div>
+                </Button>
+                <Button
+                  onClick={() => {
+                    setSelectedRecordingId(2);
+                    toast.info("Sample recording loaded");
+                  }}
+                  variant="outline"
+                  className="w-full justify-start text-left h-auto p-3 border-yellow-300 hover:bg-yellow-50"
+                >
+                  <div>
+                    <p className="font-medium text-slate-900">Negative Meeting</p>
+                    <p className="text-xs text-slate-600">Low engagement with one dominant speaker and minimal participation</p>
+                  </div>
+                </Button>
+                <Button
+                  onClick={() => {
+                    setSelectedRecordingId(3);
+                    toast.info("Sample recording loaded");
+                  }}
+                  variant="outline"
+                  className="w-full justify-start text-left h-auto p-3 border-yellow-300 hover:bg-yellow-50"
+                >
+                  <div>
+                    <p className="font-medium text-slate-900">Balanced Discussion</p>
+                    <p className="text-xs text-slate-600">Multiple speakers with balanced participation and positive sentiment</p>
+                  </div>
+                </Button>
               </div>
             </div>
           </div>
 
-          {/* Analysis Results */}
+          {/* Results Section */}
           <div className="lg:col-span-2">
-            {selectedRecordingId && recordingDetails ? (
-              <div className="space-y-6">
-                <Card className="p-6 bg-white">
-                  <h3 className="text-lg font-semibold text-slate-900 mb-4">Recording Details</h3>
-                  <div className="space-y-3">
-                    <div className="flex justify-between">
-                      <span className="text-slate-600">File Name:</span>
-                      <span className="font-medium text-slate-900">{recordingDetails.fileName}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-slate-600">Status:</span>
-                      <span className={`font-medium ${recordingDetails.processingStatus === "completed" ? "text-green-600" : "text-orange-600"}`}>
-                        {recordingDetails.processingStatus}
-                      </span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-slate-600">Duration:</span>
-                      <span className="font-medium text-slate-900">{recordingDetails.duration || "N/A"}</span>
-                    </div>
-                  </div>
-                </Card>
-
-                {recordingDetails.transcription && (
-                  <Card className="p-6 bg-white">
-                    <h3 className="text-lg font-semibold text-slate-900 mb-4">Transcription</h3>
-                    <p className="text-slate-700 leading-relaxed">{recordingDetails.transcription}</p>
-                  </Card>
-                )}
-
-                {recordingDetails.sentiment && (
-                  <Card className="p-6 bg-white">
-                    <h3 className="text-lg font-semibold text-slate-900 mb-4">Sentiment Analysis</h3>
-                    <div className="space-y-4">
-                      <div className="flex justify-between items-center">
-                        <span className="text-slate-600">Overall Score:</span>
-                        <span className="text-2xl font-bold text-purple-600">{recordingDetails.sentiment.overallScore.toFixed(2)}</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-slate-600">Positive:</span>
-                        <span className="font-medium text-green-600">{recordingDetails.sentiment.positive || 0}%</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-slate-600">Neutral:</span>
-                        <span className="font-medium text-slate-600">{recordingDetails.sentiment.neutral || 0}%</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-slate-600">Negative:</span>
-                        <span className="font-medium text-red-600">{recordingDetails.sentiment.negative || 0}%</span>
-                      </div>
-                    </div>
-                  </Card>
-                )}
+            {selectedRecordingId ? (
+              <div>
+                <h3 className="text-lg font-semibold text-slate-900 mb-4">Analysis Results</h3>
+                <div className="space-y-4">
+                  {recordingDetails?.transcription && (
+                    <Card className="p-4 bg-white border border-slate-200">
+                      <h4 className="font-medium text-slate-900 mb-2">Transcription</h4>
+                      <p className="text-sm text-slate-600">{recordingDetails.transcription.fullText}</p>
+                    </Card>
+                  )}
+                  {recordingDetails?.sentiment && (
+                    <Card className="p-4 bg-white border border-slate-200">
+                      <h4 className="font-medium text-slate-900 mb-2">Sentiment Analysis</h4>
+                      <p className="text-sm text-slate-600">Overall Sentiment: {recordingDetails.sentiment.overallSentiment}</p>
+                      <p className="text-sm text-slate-600">Score: {recordingDetails.sentiment.overallScore.toFixed(2)}</p>
+                    </Card>
+                  )}
+                </div>
               </div>
             ) : (
-              <Card className="p-12 bg-white text-center">
-                <FileAudio className="w-12 h-12 text-slate-300 mx-auto mb-4" />
-                <p className="text-slate-600">Select a recording to view analysis results</p>
-              </Card>
+              <div className="flex items-center justify-center h-64 bg-white rounded-lg border border-dashed border-slate-300">
+                <p className="text-slate-500">Select a recording to view analysis results</p>
+              </div>
             )}
           </div>
         </div>
@@ -388,47 +358,43 @@ export default function Dashboard() {
         {/* Your Recordings */}
         <div className="mt-12">
           <h3 className="text-lg font-semibold text-slate-900 mb-4">Your Recordings</h3>
-          <div className="grid grid-cols-1 gap-4">
-            {recordingsLoading ? (
-              <Card className="p-8 text-center bg-white">
-                <Loader2 className="w-6 h-6 animate-spin mx-auto text-slate-400" />
-              </Card>
-            ) : recordings && recordings.length > 0 ? (
-              recordings.map((recording) => (
-                <Card
+          {recordings && recordings.length > 0 ? (
+            <div className="space-y-2">
+              {recordings.map((recording) => (
+                <div
                   key={recording.id}
                   onClick={() => setSelectedRecordingId(recording.id)}
-                  className={`p-4 cursor-pointer transition-colors ${
+                  className={`p-4 rounded-lg border-2 cursor-pointer transition-colors ${
                     selectedRecordingId === recording.id
-                      ? "bg-cyan-50 border-cyan-300 border-2"
-                      : "bg-white hover:bg-slate-50"
+                      ? "border-cyan-600 bg-cyan-50"
+                      : "border-slate-200 bg-white hover:border-slate-300"
                   }`}
                 >
                   <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-4 flex-1">
-                      <FileAudio className="w-6 h-6 text-slate-400" />
-                      <div>
-                        <p className="font-medium text-slate-900">{recording.fileName}</p>
-                        <p className="text-xs text-slate-600">
-                          {new Date(recording.createdAt).toLocaleDateString()}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="text-right">
-                      <p className={`text-sm font-medium ${recording.processingStatus === "completed" ? "text-green-600" : "text-orange-600"}`}>
-                        {recording.processingStatus}
+                    <div>
+                      <p className="font-medium text-slate-900">{recording.fileName}</p>
+                      <p className="text-xs text-slate-600">
+                        {new Date(recording.uploadedAt).toLocaleDateString()}
                       </p>
                     </div>
+                    <span className={`text-xs font-medium px-2 py-1 rounded ${
+                      recording.processingStatus === "completed"
+                        ? "bg-green-100 text-green-700"
+                        : recording.processingStatus === "processing"
+                        ? "bg-orange-100 text-orange-700"
+                        : "bg-slate-100 text-slate-700"
+                    }`}>
+                      {recording.processingStatus}
+                    </span>
                   </div>
-                </Card>
-              ))
-            ) : (
-              <Card className="p-8 text-center bg-white">
-                <FileAudio className="w-12 h-12 text-slate-300 mx-auto mb-4" />
-                <p className="text-slate-600">No recordings yet. Upload one to get started!</p>
-              </Card>
-            )}
-          </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="p-8 text-center bg-white rounded-lg border border-dashed border-slate-300">
+              <p className="text-slate-500">No recordings yet. Upload one to get started!</p>
+            </div>
+          )}
         </div>
       </div>
     </div>
