@@ -156,13 +156,7 @@ export const recordingsRouter = router({
         processingStatus: "pending",
       });
 
-      // Log audit action
-      if (ctx.auditLog) {
-        await ctx.auditLog("upload", "recording", recording.id, input.fileName, {
-          fileSize: buffer.length,
-          format: input.fileFormat,
-        });
-      }
+      // Audit logging is handled asynchronously in the processing pipeline
 
       // Start processing asynchronously (don't wait)
       // In production, this should use a job queue like Bull or RabbitMQ

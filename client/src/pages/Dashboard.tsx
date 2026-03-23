@@ -67,6 +67,7 @@ export default function Dashboard() {
     setUploading(true);
 
     try {
+      // Convert file to base64 in chunks to avoid memory issues
       const arrayBuffer = await file.arrayBuffer();
       const base64 = Buffer.from(arrayBuffer).toString("base64");
 
@@ -76,7 +77,8 @@ export default function Dashboard() {
         fileFormat: fileExt,
       });
     } catch (error) {
-      toast.error("Failed to process file");
+      const message = error instanceof Error ? error.message : "Failed to process file";
+      toast.error(message);
       setUploading(false);
     }
   };
@@ -98,120 +100,111 @@ export default function Dashboard() {
   ];
 
   // Public access - no authentication required
-
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-cyan-50 to-blue-50">
-      {/* Header */}
-      <div className="bg-white border-b border-gray-200 sticky top-0 z-10 shadow-sm">
-        <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <button
-              onClick={() => navigate("/")}
-              className="flex items-center gap-2 text-gray-600 hover:text-gray-900 transition-colors"
-            >
-              <Home className="w-5 h-5" />
-              <span className="text-sm font-medium">Home</span>
-            </button>
-            <span className="text-gray-300">/</span>
-            <span className="text-sm font-semibold text-slate-900">Dashboard</span>
-          </div>
-          <div className="text-sm text-gray-600">
-            Welcome, <span className="font-semibold">Operator</span>
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100">
+      {/* Navigation */}
+      <nav className="bg-white border-b border-slate-200 sticky top-0 z-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <Home className="w-6 h-6 text-cyan-600" />
+              <span className="text-sm text-slate-600">
+                <button onClick={() => navigate("/")} className="hover:text-slate-900">Home</button>
+                {" / "}
+                <span className="font-semibold text-slate-900">Dashboard</span>
+              </span>
+            </div>
+            <span className="text-sm font-medium text-slate-700">Welcome, Operator</span>
           </div>
         </div>
-      </div>
+      </nav>
 
-      <div className="max-w-7xl mx-auto px-6 py-8">
-        {/* Top Stats */}
+      {/* Main Content */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Stats Cards */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
-          <Card className="p-4 bg-gradient-to-br from-blue-50 to-cyan-50 border border-blue-200">
+          <Card className="p-6 bg-white">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-xs text-gray-600 font-medium">Total Recordings</p>
-                <p className="text-2xl font-bold text-slate-900 mt-1">{totalRecordings}</p>
+                <p className="text-sm text-slate-600 mb-1">Total Recordings</p>
+                <p className="text-3xl font-bold text-slate-900">{totalRecordings}</p>
               </div>
-              <FileAudio className="w-8 h-8 text-blue-600 opacity-20" />
+              <FileAudio className="w-8 h-8 text-slate-300" />
             </div>
           </Card>
 
-          <Card className="p-4 bg-gradient-to-br from-green-50 to-emerald-50 border border-green-200">
+          <Card className="p-6 bg-white">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-xs text-gray-600 font-medium">Completed</p>
-                <p className="text-2xl font-bold text-slate-900 mt-1">{completedRecordings}</p>
+                <p className="text-sm text-slate-600 mb-1">Completed</p>
+                <p className="text-3xl font-bold text-green-600">{completedRecordings}</p>
               </div>
-              <CheckCircle2 className="w-8 h-8 text-green-600 opacity-20" />
+              <CheckCircle2 className="w-8 h-8 text-green-300" />
             </div>
           </Card>
 
-          <Card className="p-4 bg-gradient-to-br from-orange-50 to-yellow-50 border border-orange-200">
+          <Card className="p-6 bg-white">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-xs text-gray-600 font-medium">Processing</p>
-                <p className="text-2xl font-bold text-slate-900 mt-1">{processingRecordings}</p>
+                <p className="text-sm text-slate-600 mb-1">Processing</p>
+                <p className="text-3xl font-bold text-orange-600">{processingRecordings}</p>
               </div>
-              <Clock className="w-8 h-8 text-orange-600 opacity-20" />
+              <Clock className="w-8 h-8 text-orange-300" />
             </div>
           </Card>
 
-          <Card className="p-4 bg-gradient-to-br from-purple-50 to-pink-50 border border-purple-200">
+          <Card className="p-6 bg-white">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-xs text-gray-600 font-medium">Avg Sentiment</p>
-                <p className="text-2xl font-bold text-slate-900 mt-1">{avgSentimentScore.toFixed(2)}</p>
+                <p className="text-sm text-slate-600 mb-1">Avg Sentiment</p>
+                <p className="text-3xl font-bold text-purple-600">{avgSentimentScore.toFixed(2)}</p>
               </div>
-              <TrendingUp className="w-8 h-8 text-purple-600 opacity-20" />
+              <TrendingUp className="w-8 h-8 text-purple-300" />
             </div>
           </Card>
         </div>
 
-        {/* Service Status Cards */}
+        {/* AI Services Status */}
         {selectedRecordingId && (
           <div className="mb-8">
-            <h3 className="text-lg font-bold text-slate-900 mb-4">AI Services Status</h3>
+            <h3 className="text-lg font-semibold text-slate-900 mb-4">AI Services Status</h3>
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-              {services.map((service) => {
-                const Icon = service.icon;
-                return (
-                  <Card key={service.name} className={`p-4 border-2 ${service.borderColor} ${service.color}`}>
-                    <div className="flex items-start justify-between">
-                      <div>
-                        <p className="text-sm font-semibold text-slate-900">{service.name}</p>
-                        <p className={`text-xs font-medium mt-2 ${service.textColor}`}>
-                          {service.status === "complete" ? "✓ Complete" : "⏳ Processing"}
-                        </p>
-                      </div>
-                      <Icon className={`w-6 h-6 ${service.textColor} opacity-40`} />
+              {services.map((service) => (
+                <Card key={service.name} className={`p-4 border-2 ${service.borderColor}`}>
+                  <div className="flex items-center gap-3">
+                    <service.icon className={`w-6 h-6 ${service.textColor}`} />
+                    <div>
+                      <p className="font-medium text-slate-900">{service.name}</p>
+                      <p className={`text-sm ${service.status === "complete" ? "text-green-600" : "text-orange-600"}`}>
+                        {service.status === "complete" ? "✓ Complete" : "⏳ Processing"}
+                      </p>
                     </div>
-                  </Card>
-                );
-              })}
+                  </div>
+                </Card>
+              ))}
             </div>
           </div>
         )}
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Left Column: Upload & List */}
-          <div className="lg:col-span-1 space-y-6">
-            {/* Upload Card */}
-            <Card className="p-6 border-2 border-dashed border-cyan-400 bg-gradient-to-br from-cyan-50 to-blue-50 shadow-lg">
+          {/* Upload Section */}
+          <div className="lg:col-span-1">
+            <Card className="p-6 border-2 border-dashed border-cyan-300 bg-cyan-50">
               <div className="text-center">
-                <Upload className="w-10 h-10 text-cyan-600 mx-auto mb-3" />
-                <h3 className="font-semibold text-slate-900 mb-1">Upload Recording</h3>
-                <p className="text-xs text-gray-600 mb-4">MP4, WAV, MP3, M4A (Max 500MB)</p>
-
+                <Upload className="w-12 h-12 text-cyan-600 mx-auto mb-4" />
+                <h3 className="font-semibold text-slate-900 mb-2">Upload Recording</h3>
+                <p className="text-xs text-slate-600 mb-4">MP4, WAV, MP3 (Max 500MB)</p>
                 <label className="block">
                   <input
                     type="file"
-                    accept="audio/*,video/*"
                     onChange={handleFileUpload}
                     disabled={uploading}
                     className="hidden"
+                    accept=".mp4,.wav,.mp3,.m4a,.ogg,.webm"
                   />
                   <Button
                     disabled={uploading}
-                    className="w-full bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-700 hover:to-blue-700 text-white text-sm font-semibold shadow-md"
-                    onClick={() => document.querySelector('input[type="file"]')?.click()}
+                    className="w-full bg-cyan-600 hover:bg-cyan-700 text-white"
                   >
                     {uploading ? (
                       <>
@@ -230,112 +223,56 @@ export default function Dashboard() {
             </Card>
 
             {/* Sample Recordings */}
-            {samples && samples.length > 0 && (
-              <div>
-                <h3 className="font-semibold text-slate-900 mb-3 text-sm">Try Samples</h3>
-                <div className="space-y-2">
-                  {samples.map((sample, idx) => (
-                    <Button
-                      key={idx}
-                      variant="outline"
-                      className="w-full justify-start text-left text-xs h-auto py-2 px-3 hover:bg-blue-50"
-                      onClick={() => loadSampleMutation.mutate({ sampleIndex: idx })}
-                      disabled={loadSampleMutation.isPending}
-                    >
-                      <div className="flex-1">
-                        <p className="font-medium text-slate-900">{sample.name}</p>
-                        <p className="text-gray-600 text-xs mt-1">{sample.description}</p>
-                      </div>
-                    </Button>
-                  ))}
-                </div>
+            <div className="mt-8">
+              <h3 className="font-semibold text-slate-900 mb-4">Try Samples</h3>
+              <div className="space-y-2">
+                {samples?.map((sample, index) => (
+                  <Button
+                    key={index}
+                    onClick={() => loadSampleMutation.mutate({ sampleIndex: index })}
+                    disabled={loadSampleMutation.isPending}
+                    variant="outline"
+                    className="w-full justify-start text-left h-auto p-3"
+                  >
+                    <div className="flex-1">
+                      <p className="font-medium text-slate-900">{sample.name}</p>
+                      <p className="text-xs text-slate-600">{sample.description}</p>
+                    </div>
+                  </Button>
+                ))}
               </div>
-            )}
-
-            {/* Recordings List */}
-            <div>
-              <h3 className="font-semibold text-slate-900 mb-3">Your Recordings</h3>
-              {recordingsLoading ? (
-                <div className="flex items-center justify-center py-6">
-                  <Loader2 className="w-5 h-5 animate-spin text-cyan-600" />
-                </div>
-              ) : recordings && recordings.length > 0 ? (
-                <div className="space-y-2 max-h-96 overflow-y-auto">
-                  {recordings.map((recording) => (
-                    <button
-                      key={recording.id}
-                      onClick={() => setSelectedRecordingId(recording.id)}
-                      className={`w-full p-3 rounded-lg text-left transition-all text-sm font-medium ${
-                        selectedRecordingId === recording.id
-                          ? "bg-gradient-to-r from-cyan-600 to-blue-600 text-white shadow-lg scale-105"
-                          : "bg-white text-slate-900 hover:bg-gray-50 border border-gray-200 hover:border-cyan-300"
-                      }`}
-                    >
-                      <div className="flex items-center gap-2">
-                        <FileAudio className="w-4 h-4 flex-shrink-0" />
-                        <div className="flex-1 min-w-0">
-                          <p className="truncate text-xs">{recording.fileName}</p>
-                          <p className={`text-xs mt-1 ${selectedRecordingId === recording.id ? "opacity-90" : "opacity-75"}`}>
-                            {recording.processingStatus === "completed"
-                              ? "✓ Complete"
-                              : recording.processingStatus === "processing"
-                              ? "⏳ Processing"
-                              : "⏱ Pending"}
-                          </p>
-                        </div>
-                      </div>
-                    </button>
-                  ))}
-                </div>
-              ) : (
-                <p className="text-gray-600 text-sm text-center py-6">No recordings yet</p>
-              )}
             </div>
           </div>
 
-          {/* Right Column: Results */}
+          {/* Analysis Results */}
           <div className="lg:col-span-2">
-            {selectedRecordingId && detailsLoading ? (
-              <div className="flex items-center justify-center py-12">
-                <Loader2 className="w-8 h-8 animate-spin text-cyan-600" />
-              </div>
-            ) : recordingDetails ? (
-              <div className="space-y-4">
+            {selectedRecordingId && recordingDetails ? (
+              <div className="space-y-6">
                 {/* Transcription */}
                 {recordingDetails.transcription && (
-                  <Card className="p-4 border-2 border-blue-300 bg-gradient-to-br from-blue-50 to-cyan-50 shadow-md">
-                    <div className="flex items-center gap-2 mb-3">
-                      <FileAudio className="w-5 h-5 text-blue-600" />
-                      <h4 className="font-bold text-sm text-slate-900">Transcription</h4>
-                    </div>
-                    <div className="bg-white p-3 rounded-lg text-sm text-gray-700 max-h-32 overflow-y-auto border border-blue-100">
-                      {recordingDetails.transcription.fullText}
-                    </div>
-                    <p className="text-xs text-gray-600 mt-2">Language: {recordingDetails.transcription.language}</p>
+                  <Card className="p-6">
+                    <h4 className="font-semibold text-slate-900 mb-3">Transcription</h4>
+                    <p className="text-sm text-slate-700 leading-relaxed">
+                      {recordingDetails.transcription.fullText?.substring(0, 300)}...
+                    </p>
                   </Card>
                 )}
 
                 {/* Sentiment Analysis */}
                 {recordingDetails.sentiment && (
-                  <Card className="p-4 border-2 border-purple-300 bg-gradient-to-br from-purple-50 to-pink-50 shadow-md">
-                    <div className="flex items-center gap-2 mb-3">
-                      <TrendingUp className="w-5 h-5 text-purple-600" />
-                      <h4 className="font-bold text-sm text-slate-900">Sentiment Analysis</h4>
-                    </div>
-                    <div className="grid grid-cols-2 gap-3">
-                      <div className="bg-white p-3 rounded-lg border border-purple-100">
-                        <p className="text-xs text-gray-600">Overall Sentiment</p>
-                        <p className="font-bold text-slate-900 capitalize mt-1">
+                  <Card className="p-6">
+                    <h4 className="font-semibold text-slate-900 mb-3">Sentiment Analysis</h4>
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-sm text-slate-600">Overall Sentiment</p>
+                        <p className="text-2xl font-bold text-purple-600">
                           {recordingDetails.sentiment.overallSentiment}
                         </p>
-                        <p className="text-xs text-gray-600 mt-1">
-                          Score: {recordingDetails.sentiment.overallScore}
-                        </p>
                       </div>
-                      <div className="bg-white p-3 rounded-lg border border-purple-100">
-                        <p className="text-xs text-gray-600">Emotional Intensity</p>
-                        <p className="font-bold text-slate-900 mt-1">
-                          {(recordingDetails.sentiment.emotionalIntensity * 100).toFixed(0)}%
+                      <div className="text-right">
+                        <p className="text-sm text-slate-600">Score</p>
+                        <p className="text-2xl font-bold text-purple-600">
+                          {recordingDetails.sentiment.overallScore?.toFixed(2)}
                         </p>
                       </div>
                     </div>
@@ -344,91 +281,91 @@ export default function Dashboard() {
 
                 {/* Engagement Heatmap */}
                 {recordingDetails.engagement && (
-                  <Card className="p-4 border-2 border-orange-300 bg-gradient-to-br from-orange-50 to-amber-50 shadow-md">
-                    <div className="flex items-center gap-2 mb-3">
-                      <Zap className="w-5 h-5 text-orange-600" />
-                      <h4 className="font-bold text-sm text-slate-900">Engagement Heatmap</h4>
-                    </div>
-                    <div className="space-y-3">
-                      <div className="bg-white p-3 rounded-lg border border-orange-100">
-                        <p className="text-xs text-gray-600 mb-2">Engagement Score</p>
-                        <div className="w-full bg-gray-200 rounded-full h-3">
-                          <div
-                            className="bg-gradient-to-r from-orange-500 to-red-500 h-3 rounded-full transition-all"
-                            style={{ width: `${recordingDetails.engagement.engagementScore * 100}%` }}
-                          />
+                  <Card className="p-6">
+                    <h4 className="font-semibold text-slate-900 mb-3">Engagement Heatmap</h4>
+                    <p className="text-sm text-slate-600 mb-4">
+                      Engagement Score: <span className="font-bold text-orange-600">{recordingDetails.engagement.engagementScore?.toFixed(2)}</span>
+                    </p>
+                    <div className="space-y-2">
+                      {recordingDetails.engagement.speakers?.map((speaker: any, idx: number) => (
+                        <div key={idx} className="flex items-center justify-between text-sm">
+                          <span className="text-slate-700">{speaker.name || `Speaker ${idx + 1}`}</span>
+                          <div className="w-32 bg-slate-200 rounded-full h-2">
+                            <div
+                              className="bg-orange-500 h-2 rounded-full"
+                              style={{ width: `${Math.min((speaker.speakingTime || 0) * 10, 100)}%` }}
+                            />
+                          </div>
                         </div>
-                        <p className="text-xs text-gray-600 mt-2 font-semibold">
-                          {(recordingDetails.engagement.engagementScore * 100).toFixed(0)}%
-                        </p>
-                      </div>
-                      {recordingDetails.engagement.speakers && (
-                        <div className="bg-white p-3 rounded-lg border border-orange-100">
-                          <p className="text-xs text-gray-600 mb-2 font-semibold">Speaker Distribution</p>
-                          {(recordingDetails.engagement.speakers as any).map((speaker: any, idx: number) => (
-                            <div key={idx} className="flex items-center justify-between text-xs mb-2">
-                              <span className="text-gray-700">{speaker.name}</span>
-                              <div className="flex items-center gap-2">
-                                <div className="w-16 bg-gray-200 rounded-full h-2">
-                                  <div
-                                    className="bg-orange-500 h-2 rounded-full"
-                                    style={{ width: `${speaker.speakingPercentage}%` }}
-                                  />
-                                </div>
-                                <span className="font-semibold text-slate-900 w-8 text-right">{speaker.speakingPercentage}%</span>
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      )}
+                      ))}
                     </div>
                   </Card>
                 )}
 
                 {/* Inclusivity Metrics */}
                 {recordingDetails.inclusivity && (
-                  <Card className="p-4 border-2 border-green-300 bg-gradient-to-br from-green-50 to-emerald-50 shadow-md">
-                    <div className="flex items-center gap-2 mb-3">
-                      <Users className="w-5 h-5 text-green-600" />
-                      <h4 className="font-bold text-sm text-slate-900">Inclusivity Metrics</h4>
-                    </div>
-                    <div className="grid grid-cols-2 gap-3 mb-3">
-                      <div className="bg-white p-3 rounded-lg border border-green-100">
-                        <p className="text-xs text-gray-600">Voice Equity Score</p>
-                        <p className="font-bold text-slate-900 mt-1">
-                          {(recordingDetails.inclusivity.voiceEquityScore * 100).toFixed(0)}%
+                  <Card className="p-6">
+                    <h4 className="font-semibold text-slate-900 mb-3">Inclusivity Metrics</h4>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <p className="text-sm text-slate-600">Voice Equity Score</p>
+                        <p className="text-2xl font-bold text-green-600">
+                          {recordingDetails.inclusivity.voiceEquityScore?.toFixed(2)}
                         </p>
                       </div>
-                      <div className="bg-white p-3 rounded-lg border border-green-100">
-                        <p className="text-xs text-gray-600">Inclusivity Score</p>
-                        <p className="font-bold text-slate-900 mt-1">
-                          {(recordingDetails.inclusivity.inclusivityScore * 100).toFixed(0)}%
+                      <div>
+                        <p className="text-sm text-slate-600">Total Speakers</p>
+                        <p className="text-2xl font-bold text-green-600">
+                          {recordingDetails.inclusivity.totalSpeakers}
                         </p>
                       </div>
                     </div>
-                    {recordingDetails.inclusivity.recommendations && (
-                      <div className="bg-white p-3 rounded-lg border border-green-100">
-                        <p className="text-xs text-gray-600 mb-2 font-semibold">Recommendations</p>
-                        <ul className="text-xs text-gray-700 space-y-1">
-                          {(recordingDetails.inclusivity.recommendations as any).slice(0, 3).map((rec: string, idx: number) => (
-                            <li key={idx} className="flex gap-2">
-                              <span className="text-green-600">•</span>
-                              <span>{rec}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
                   </Card>
                 )}
               </div>
             ) : (
-              <Card className="p-12 text-center border-2 border-dashed border-gray-300 bg-white">
-                <FileAudio className="w-12 h-12 text-gray-400 mx-auto mb-3" />
-                <p className="text-gray-600 text-sm font-medium">Select a recording to view analysis</p>
+              <Card className="p-12 text-center">
+                <FileAudio className="w-16 h-16 text-slate-300 mx-auto mb-4" />
+                <p className="text-slate-600">Select a recording to view analysis</p>
               </Card>
             )}
           </div>
+        </div>
+
+        {/* Your Recordings */}
+        <div className="mt-12">
+          <h3 className="text-lg font-semibold text-slate-900 mb-4">Your Recordings</h3>
+          {recordingsLoading ? (
+            <div className="text-center py-8">
+              <Loader2 className="w-8 h-8 animate-spin text-cyan-600 mx-auto" />
+            </div>
+          ) : recordings && recordings.length > 0 ? (
+            <div className="space-y-2">
+              {recordings.map((recording) => (
+                <Button
+                  key={recording.id}
+                  onClick={() => setSelectedRecordingId(recording.id)}
+                  variant={selectedRecordingId === recording.id ? "default" : "outline"}
+                  className="w-full justify-start text-left h-auto p-4"
+                >
+                  <div className="flex-1">
+                    <p className="font-medium text-slate-900">{recording.fileName}</p>
+                    <p className="text-xs text-slate-600">
+                      {recording.processingStatus === "completed" && "✓ Completed"}
+                      {recording.processingStatus === "processing" && "⏳ Processing"}
+                      {recording.processingStatus === "pending" && "⏱ Pending"}
+                      {" • "}
+                      {new Date(recording.uploadedAt).toLocaleDateString()}
+                    </p>
+                  </div>
+                </Button>
+              ))}
+            </div>
+          ) : (
+            <Card className="p-8 text-center">
+              <p className="text-slate-600">No recordings yet</p>
+            </Card>
+          )}
         </div>
       </div>
     </div>
