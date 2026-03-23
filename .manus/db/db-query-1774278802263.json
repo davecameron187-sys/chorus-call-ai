@@ -1,0 +1,59 @@
+{
+  "query": "SELECT id, userId, fileName, processingStatus, createdAt FROM recordings ORDER BY createdAt DESC LIMIT 10;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2h457xAgLtxN22J.983dae25421b --database H8LCZV366VbpDWtDjprtb4 --execute SELECT id, userId, fileName, processingStatus, createdAt FROM recordings ORDER BY createdAt DESC LIMIT 10;",
+  "rows": [
+    {
+      "id": "7",
+      "userId": "83",
+      "fileName": "2026-03-11(48233)Harmony H1FY26 Results Presentation.mp3",
+      "processingStatus": "pending",
+      "createdAt": "2026-03-23 12:28:32"
+    },
+    {
+      "id": "6",
+      "userId": "83",
+      "fileName": "2026-03-12(48236)Sanlam 2025 Annual Results Announcement.mp3",
+      "processingStatus": "pending",
+      "createdAt": "2026-03-23 11:52:01"
+    },
+    {
+      "id": "5",
+      "userId": "1",
+      "fileName": "2026-02-19(48211)KumbaIronOreAnnualResultsAnalystRoundtable.mp3",
+      "processingStatus": "pending",
+      "createdAt": "2026-03-23 11:48:29"
+    },
+    {
+      "id": "4",
+      "userId": "83",
+      "fileName": "2026-03-19(48174)Exxaro Financial Results.mp3",
+      "processingStatus": "pending",
+      "createdAt": "2026-03-23 11:45:15"
+    },
+    {
+      "id": "3",
+      "userId": "83",
+      "fileName": "2026-03-19(48174)Exxaro Financial Results.mp3",
+      "processingStatus": "pending",
+      "createdAt": "2026-03-23 11:44:08"
+    },
+    {
+      "id": "2",
+      "userId": "83",
+      "fileName": "2026-03-18(48235)Prudential Plc 2025 Full Year Results.mp3",
+      "processingStatus": "pending",
+      "createdAt": "2026-03-23 11:22:36"
+    },
+    {
+      "id": "1",
+      "userId": "1",
+      "fileName": "[SAMPLE] Positive Meeting",
+      "processingStatus": "pending",
+      "createdAt": "2026-03-22 12:44:29"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tuserId\tfileName\tprocessingStatus\tcreatedAt\n7\t83\t2026-03-11(48233)Harmony H1FY26 Results Presentation.mp3\tpending\t2026-03-23 12:28:32\n6\t83\t2026-03-12(48236)Sanlam 2025 Annual Results Announcement.mp3\tpending\t2026-03-23 11:52:01\n5\t1\t2026-02-19(48211)KumbaIronOreAnnualResultsAnalystRoundtable.mp3\tpending\t2026-03-23 11:48:29\n4\t83\t2026-03-19(48174)Exxaro Financial Results.mp3\tpending\t2026-03-23 11:45:15\n3\t83\t2026-03-19(48174)Exxaro Financial Results.mp3\tpending\t2026-03-23 11:44:08\n2\t83\t2026-03-18(48235)Prudential Plc 2025 Full Year Results.mp3\tpending\t2026-03-23 11:22:36\n1\t1\t[SAMPLE] Positive Meeting\tpending\t2026-03-22 12:44:29\n",
+  "stderr": "",
+  "execution_time_ms": 538
+}
