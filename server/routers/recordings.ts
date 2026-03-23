@@ -17,11 +17,11 @@ import {
   checkDuplicateRecording,
 } from "../db";
 import {
-  transcribeAudio,
   analyzeSentiment,
   analyzeEngagement,
   calculateInclusivityMetrics,
 } from "../services/processingService";
+import { transcribeAudio } from "../_core/voiceTranscription";
 import { promises as fs } from "fs";
 import path from "path";
 import { spawn } from "child_process";
@@ -152,6 +152,7 @@ export const recordingsRouter = router({
       // Decode base64 to check file size
       const buffer = Buffer.from(input.fileData, "base64");
       const fileSizeBytes = buffer.length;
+      const fileFormat = input.fileFormat.toLowerCase();
       
       // Check for duplicate file
       const duplicate = await checkDuplicateRecording(userId, input.fileName, fileSizeBytes);
@@ -162,7 +163,7 @@ export const recordingsRouter = router({
       const fileKey = generateFileKey(userId, input.fileName);
 
       // Upload to S3
-      const { url } = await storagePut(fileKey, buffer, `audio/${input.fileFormat}`);
+      const { url } = await storagePut(fileKey, buffer, `audio/${fileFormat}`);
 
       // Create recording record
       let recording;
@@ -172,8 +173,8 @@ export const recordingsRouter = router({
           fileName: input.fileName,
           fileKey,
           fileUrl: url,
-          fileSizeBytes: buffer.length,
-          fileFormat: input.fileFormat,
+          fileSizeBytes: fileSizeBytes,
+          fileFormat: fileFormat,
           processingStatus: "pending",
         });
         console.log("[Upload] Recording created:", recording?.id);
@@ -186,23 +187,25 @@ export const recordingsRouter = router({
         throw new Error("Recording created but has no ID");
       }
 
-      // Audit logging is handled asynchronously in the processing pipeline
+      // Capture values before async callback to avoid scope issues
+      const recordingId = recording.id;
+      const recordingUrl = url;
 
       // Start processing asynchronously (don't wait)
       // In production, this should use a job queue like Bull or RabbitMQ
-      setImmediate(async () => {
+      setTimeout(async () => {
         try {
-          // Process the recording using the S3 URL directly
-          await processRecording(recording.id, url);
+          console.log(`[Upload] Starting async processing for recording ${recordingId}`);
+          await processRecording(recordingId, recordingUrl);
         } catch (error) {
-          console.error("Error in async processing:", error);
+          console.error(`[Upload] Error in async processing for recording ${recordingId}:`, error);
         }
-      });
+      }, 100);
 
       return {
-        id: recording.id,
+        id: recordingId,
         fileName: recording.fileName,
-        status: recording.processingStatus,
+        status: "pending",
         uploadedAt: recording.uploadedAt,
       };
     }),
