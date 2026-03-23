@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { publicProcedure, router } from "../_core/trpc";
+import { publicProcedure, protectedProcedure, router } from "../_core/trpc";
 import { storagePut } from "../storage";
 import {
   createRecording,
@@ -135,7 +135,7 @@ export const recordingsRouter = router({
   /**
    * Upload a recording file
    */
-  upload: publicProcedure
+  upload: protectedProcedure
     .input(
       z.object({
         fileName: z.string(),
@@ -213,7 +213,7 @@ export const recordingsRouter = router({
   /**
    * Get recording by ID with all analysis results
    */
-  getById: publicProcedure
+  getById: protectedProcedure
     .input(z.object({ id: z.number() }))
     .query(async ({ input, ctx }) => {
       const recording = await getRecordingById(input.id);
@@ -239,14 +239,14 @@ export const recordingsRouter = router({
   /**
    * List all recordings for current user
    */
-  list: publicProcedure.query(async ({ ctx }) => {
+  list: protectedProcedure.query(async ({ ctx }) => {
     return await getUserRecordings(ctx.user.id);
   }),
 
   /**
    * Get transcription for a recording
    */
-  getTranscription: publicProcedure
+  getTranscription: protectedProcedure
     .input(z.object({ recordingId: z.number() }))
     .query(async ({ input, ctx }) => {
       const recording = await getRecordingById(input.recordingId);
@@ -259,7 +259,7 @@ export const recordingsRouter = router({
   /**
    * Get sentiment analysis for a recording
    */
-  getSentiment: publicProcedure
+  getSentiment: protectedProcedure
     .input(z.object({ recordingId: z.number() }))
     .query(async ({ input, ctx }) => {
       const recording = await getRecordingById(input.recordingId);
@@ -272,7 +272,7 @@ export const recordingsRouter = router({
   /**
    * Get engagement heatmap for a recording
    */
-  getEngagement: publicProcedure
+  getEngagement: protectedProcedure
     .input(z.object({ recordingId: z.number() }))
     .query(async ({ input, ctx }) => {
       const recording = await getRecordingById(input.recordingId);
@@ -285,7 +285,7 @@ export const recordingsRouter = router({
   /**
    * Get inclusivity metrics for a recording
    */
-  getInclusivity: publicProcedure
+  getInclusivity: protectedProcedure
     .input(z.object({ recordingId: z.number() }))
     .query(async ({ input, ctx }) => {
       const recording = await getRecordingById(input.recordingId);
