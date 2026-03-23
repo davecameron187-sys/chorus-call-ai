@@ -340,3 +340,15 @@
 - [ ] Test chunked upload with large files
 - [ ] Test progress indicators
 - [ ] Deploy to production
+
+## Phase 38: Fix File Upload and Add Drag-and-Drop
+- [x] Debug file upload failure on published site
+- [x] Fix upload mutation error handling
+- [x] Implement drag-and-drop file upload UI
+- [x] Add visual feedback for drag-over state (color changes on drag)
+- [x] Rewrite upload handler using FileReader
+- [x] Add file validation with clear error messages
+- [x] Improve UI with better layout and instructions
+- [ ] Test upload with MP3 files
+- [ ] Test upload with large files (>20MB)
+- [ ] Deploy fix to production
