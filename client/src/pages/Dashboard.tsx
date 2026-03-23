@@ -12,6 +12,7 @@ const Card = ({ children, className = "" }: { children: React.ReactNode; classNa
 );
 
 export default function Dashboard() {
+  // ✅ ALL HOOKS MUST BE DECLARED BEFORE ANY CONDITIONAL RETURNS
   const { user, isAuthenticated, loading } = useAuth();
   const [, navigate] = useLocation();
   const [uploading, setUploading] = useState(false);
@@ -26,23 +27,6 @@ export default function Dashboard() {
       navigate('/');
     }
   }, [isAuthenticated, loading]);
-
-  // Show loading state while checking authentication
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 flex items-center justify-center">
-        <div className="text-center">
-          <Loader2 className="w-8 h-8 animate-spin mx-auto mb-4 text-cyan-600" />
-          <p className="text-slate-600">Loading...</p>
-        </div>
-      </div>
-    );
-  }
-
-  // Don't render if not authenticated
-  if (!isAuthenticated) {
-    return null;
-  }
 
   // Prevent browser default drag behavior globally
   useEffect(() => {
@@ -64,13 +48,36 @@ export default function Dashboard() {
     };
   }, []);
 
-  // Fetch recordings
-  const { data: recordings } = trpc.recordings.list.useQuery();
+  // Fetch recordings - use enabled to gate when unauthenticated
+  const { data: recordings } = trpc.recordings.list.useQuery(undefined, {
+    enabled: isAuthenticated && !loading,
+  });
+  
   const { data: recordingDetails } = trpc.recordings.getById.useQuery(
     { id: selectedRecordingId || 0 },
-    { enabled: !!selectedRecordingId }
+    { enabled: !!selectedRecordingId && isAuthenticated && !loading }
   );
+  
   const uploadMutation = trpc.recordings.upload.useMutation();
+
+  // ✅ NOW WE CAN HAVE CONDITIONAL RETURNS - HOOKS ARE ALL DECLARED ABOVE
+
+  // Show loading state while checking authentication
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 flex items-center justify-center">
+        <div className="text-center">
+          <Loader2 className="w-8 h-8 animate-spin mx-auto mb-4 text-cyan-600" />
+          <p className="text-slate-600">Loading...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Don't render if not authenticated
+  if (!isAuthenticated) {
+    return null;
+  }
 
   // Handle file upload with proper error handling
   const handleFileUpload = async (file: File) => {
@@ -397,56 +404,26 @@ export default function Dashboard() {
                       <p className="text-sm text-slate-600">Score: {recordingDetails.sentiment.overallScore.toFixed(2)}</p>
                     </Card>
                   )}
+                  {recordingDetails?.engagement && (
+                    <Card className="p-4 bg-white border border-slate-200">
+                      <h4 className="font-medium text-slate-900 mb-2">Engagement Heatmap</h4>
+                      <p className="text-sm text-slate-600">Engagement Score: {recordingDetails.engagement.engagementScore.toFixed(2)}</p>
+                    </Card>
+                  )}
+                  {recordingDetails?.inclusivity && (
+                    <Card className="p-4 bg-white border border-slate-200">
+                      <h4 className="font-medium text-slate-900 mb-2">Inclusivity Metrics</h4>
+                      <p className="text-sm text-slate-600">Inclusivity Score: {recordingDetails.inclusivity.inclusivityScore.toFixed(2)}</p>
+                    </Card>
+                  )}
                 </div>
               </div>
             ) : (
-              <div className="flex items-center justify-center h-64 bg-white rounded-lg border border-dashed border-slate-300">
-                <p className="text-slate-500">Select a recording to view analysis results</p>
+              <div className="text-center py-12">
+                <p className="text-slate-600">Select a recording to view analysis results</p>
               </div>
             )}
           </div>
-        </div>
-
-        {/* Your Recordings */}
-        <div className="mt-12">
-          <h3 className="text-lg font-semibold text-slate-900 mb-4">Your Recordings</h3>
-          {recordings && recordings.length > 0 ? (
-            <div className="space-y-2">
-              {recordings.map((recording) => (
-                <div
-                  key={recording.id}
-                  onClick={() => setSelectedRecordingId(recording.id)}
-                  className={`p-4 rounded-lg border-2 cursor-pointer transition-colors ${
-                    selectedRecordingId === recording.id
-                      ? "border-cyan-600 bg-cyan-50"
-                      : "border-slate-200 bg-white hover:border-slate-300"
-                  }`}
-                >
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="font-medium text-slate-900">{recording.fileName}</p>
-                      <p className="text-xs text-slate-600">
-                        {new Date(recording.uploadedAt).toLocaleDateString()}
-                      </p>
-                    </div>
-                    <span className={`text-xs font-medium px-2 py-1 rounded ${
-                      recording.processingStatus === "completed"
-                        ? "bg-green-100 text-green-700"
-                        : recording.processingStatus === "processing"
-                        ? "bg-orange-100 text-orange-700"
-                        : "bg-slate-100 text-slate-700"
-                    }`}>
-                      {recording.processingStatus}
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className="p-8 text-center bg-white rounded-lg border border-dashed border-slate-300">
-              <p className="text-slate-500">No recordings yet. Upload one to get started!</p>
-            </div>
-          )}
         </div>
       </div>
     </div>
