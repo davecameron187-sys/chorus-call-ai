@@ -25,7 +25,7 @@ export default function Dashboard() {
     if (!loading && !isAuthenticated) {
       navigate('/');
     }
-  }, [isAuthenticated, loading, navigate]);
+  }, [isAuthenticated, loading]);
 
   // Show loading state while checking authentication
   if (loading) {
@@ -46,21 +46,21 @@ export default function Dashboard() {
 
   // Prevent browser default drag behavior globally
   useEffect(() => {
-    const preventDefaults = (e: DragEvent) => {
+    const preventDefaults = (e: Event) => {
       e.preventDefault();
-      e.stopPropagation();
+      (e as DragEvent).stopPropagation();
     };
 
-    document.addEventListener('dragenter', preventDefaults);
-    document.addEventListener('dragover', preventDefaults);
-    document.addEventListener('dragleave', preventDefaults);
-    document.addEventListener('drop', preventDefaults);
+    document.addEventListener('dragenter', preventDefaults as EventListener);
+    document.addEventListener('dragover', preventDefaults as EventListener);
+    document.addEventListener('dragleave', preventDefaults as EventListener);
+    document.addEventListener('drop', preventDefaults as EventListener);
 
     return () => {
-      document.removeEventListener('dragenter', preventDefaults);
-      document.removeEventListener('dragover', preventDefaults);
-      document.removeEventListener('dragleave', preventDefaults);
-      document.removeEventListener('drop', preventDefaults);
+      document.removeEventListener('dragenter', preventDefaults as EventListener);
+      document.removeEventListener('dragover', preventDefaults as EventListener);
+      document.removeEventListener('dragleave', preventDefaults as EventListener);
+      document.removeEventListener('drop', preventDefaults as EventListener);
     };
   }, []);
 
@@ -180,8 +180,8 @@ export default function Dashboard() {
 
   // Calculate stats
   const totalRecordings = recordings?.length || 0;
-  const completedRecordings = recordings?.filter(r => r.processingStatus === "completed").length || 0;
-  const processingRecordings = recordings?.filter(r => r.processingStatus === "processing").length || 0;
+  const completedRecordings = recordings?.filter((r: any) => r.processingStatus === "completed").length || 0;
+  const processingRecordings = recordings?.filter((r: any) => r.processingStatus === "processing").length || 0;
 
   // Calculate average sentiment
   const avgSentimentScore = recordingDetails?.sentiment?.overallScore || 0;
