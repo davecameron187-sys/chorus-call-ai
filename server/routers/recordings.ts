@@ -14,6 +14,7 @@ import {
   getSentimentByRecordingId,
   getEngagementHeatmapByRecordingId,
   getInclusivityMetricsByRecordingId,
+  checkDuplicateRecording,
 } from "../db";
 import {
   transcribeAudio,
@@ -48,14 +49,19 @@ async function downloadFile(url: string, tempPath: string): Promise<void> {
 /**
  * Process recording: transcribe, analyze sentiment, engagement, and inclusivity
  */
-async function processRecording(recordingId: number, audioPath: string) {
+async function processRecording(recordingId: number, audioUrl: string) {
   try {
     // Update status to processing
     await updateRecordingStatus(recordingId, "processing");
 
     // Step 1: Transcribe audio
     console.log(`[Processing] Starting transcription for recording ${recordingId}`);
-    const transcriptionResult = await transcribeAudio(audioPath);
+    const transcriptionResult = await transcribeAudio({ audioUrl });
+    
+    // Check if transcription failed
+    if ('error' in transcriptionResult) {
+      throw new Error(`Transcription failed: ${transcriptionResult.error}`);
+    }
 
     // Save transcription
     await createTranscription({
@@ -85,7 +91,7 @@ async function processRecording(recordingId: number, audioPath: string) {
     // Step 3: Analyze engagement
     console.log(`[Processing] Starting engagement analysis for recording ${recordingId}`);
     const engagementResult = await analyzeEngagement(
-      audioPath,
+      audioUrl,
       transcriptionResult.segments
     );
 
@@ -142,22 +148,43 @@ export const recordingsRouter = router({
         throw new Error("User not authenticated");
       }
       const userId = ctx.user.id;
+      
+      // Decode base64 to check file size
+      const buffer = Buffer.from(input.fileData, "base64");
+      const fileSizeBytes = buffer.length;
+      
+      // Check for duplicate file
+      const duplicate = await checkDuplicateRecording(userId, input.fileName, fileSizeBytes);
+      if (duplicate) {
+        throw new Error(`Duplicate file already uploaded: "${input.fileName}" (${(fileSizeBytes / 1024 / 1024).toFixed(2)}MB)`);
+      }
+      
       const fileKey = generateFileKey(userId, input.fileName);
 
-      // Decode base64 and upload to S3
-      const buffer = Buffer.from(input.fileData, "base64");
+      // Upload to S3
       const { url } = await storagePut(fileKey, buffer, `audio/${input.fileFormat}`);
 
       // Create recording record
-      const recording = await createRecording({
-        userId,
-        fileName: input.fileName,
-        fileKey,
-        fileUrl: url,
-        fileSizeBytes: buffer.length,
-        fileFormat: input.fileFormat,
-        processingStatus: "pending",
-      });
+      let recording;
+      try {
+        recording = await createRecording({
+          userId,
+          fileName: input.fileName,
+          fileKey,
+          fileUrl: url,
+          fileSizeBytes: buffer.length,
+          fileFormat: input.fileFormat,
+          processingStatus: "pending",
+        });
+        console.log("[Upload] Recording created:", recording?.id);
+      } catch (dbError) {
+        console.error("[Upload] Failed to create recording:", dbError);
+        throw new Error("Failed to create recording in database");
+      }
+
+      if (!recording || !recording.id) {
+        throw new Error("Recording created but has no ID");
+      }
 
       // Audit logging is handled asynchronously in the processing pipeline
 
@@ -165,17 +192,8 @@ export const recordingsRouter = router({
       // In production, this should use a job queue like Bull or RabbitMQ
       setImmediate(async () => {
         try {
-          // Download file temporarily
-          const tempDir = "/tmp";
-          const tempPath = path.join(tempDir, `recording-${recording.id}-${Date.now()}.${input.fileFormat}`);
-          
-          await downloadFile(url, tempPath);
-          
-          // Process the recording
-          await processRecording(recording.id, tempPath);
-          
-          // Clean up temp file
-          await fs.unlink(tempPath).catch(() => {});
+          // Process the recording using the S3 URL directly
+          await processRecording(recording.id, url);
         } catch (error) {
           console.error("Error in async processing:", error);
         }

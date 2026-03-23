@@ -79,14 +79,9 @@ export async function upsertUser(user: InsertUser): Promise<void> {
 
 export async function getUserByOpenId(openId: string) {
   const db = await getDb();
-  if (!db) {
-    console.warn("[Database] Cannot get user: database not available");
-    return undefined;
-  }
-
-  const result = await db.select().from(users).where(eq(users.openId, openId)).limit(1);
-
-  return result.length > 0 ? result[0] : undefined;
+  if (!db) return undefined;
+  const rows = await db.select().from(users).where(eq(users.openId, openId)).limit(1);
+  return rows[0];
 }
 
 // Recording queries
@@ -110,6 +105,26 @@ export async function getUserRecordings(userId: number) {
   const db = await getDb();
   if (!db) return [];
   return await db.select().from(recordings).where(eq(recordings.userId, userId));
+}
+
+export async function checkDuplicateRecording(userId: number, fileName: string, fileSizeBytes: number): Promise<Recording | undefined> {
+  const db = await getDb();
+  if (!db) return undefined;
+  
+  // Check if a recording with the same filename and size already exists for this user
+  // This is a simple duplicate detection based on filename and file size
+  const rows = await db.select()
+    .from(recordings)
+    .where(
+      and(
+        eq(recordings.userId, userId),
+        eq(recordings.fileName, fileName),
+        eq(recordings.fileSizeBytes, fileSizeBytes)
+      )
+    )
+    .limit(1);
+  
+  return rows[0];
 }
 
 export async function updateRecordingStatus(id: number, status: string, error?: string) {
@@ -151,10 +166,10 @@ export async function getSentimentByRecordingId(recordingId: number) {
 }
 
 // Engagement heatmap queries
-export async function createEngagementHeatmap(heatmap: InsertEngagementHeatmap) {
+export async function createEngagementHeatmap(engagement: InsertEngagementHeatmap) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
-  return await db.insert(engagementHeatmaps).values(heatmap);
+  return await db.insert(engagementHeatmaps).values(engagement);
 }
 
 export async function getEngagementHeatmapByRecordingId(recordingId: number) {
@@ -165,10 +180,10 @@ export async function getEngagementHeatmapByRecordingId(recordingId: number) {
 }
 
 // Inclusivity metrics queries
-export async function createInclusivityMetrics(metrics: InsertInclusivityMetrics) {
+export async function createInclusivityMetrics(inclusivity: InsertInclusivityMetrics) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
-  return await db.insert(inclusivityMetrics).values(metrics);
+  return await db.insert(inclusivityMetrics).values(inclusivity);
 }
 
 export async function getInclusivityMetricsByRecordingId(recordingId: number) {
@@ -179,253 +194,86 @@ export async function getInclusivityMetricsByRecordingId(recordingId: number) {
 }
 
 // Audit log queries
-export async function logAuditAction(auditData: {
-  userId: number;
-  action: string;
-  resourceType: string;
-  resourceId?: number;
-  resourceName?: string;
-  details?: any;
-  ipAddress?: string;
-  userAgent?: string;
-  status: "success" | "failure";
-  errorMessage?: string;
-}) {
+export async function createAuditLog(auditLog: InsertAuditLog) {
   const db = await getDb();
-  if (!db) {
-    console.warn("[Database] Cannot log audit: database not available");
-    return;
-  }
-
-  try {
-    await db.insert(auditLogs).values({
-      userId: auditData.userId,
-      action: auditData.action,
-      resourceType: auditData.resourceType,
-      resourceId: auditData.resourceId,
-      resourceName: auditData.resourceName,
-      details: auditData.details,
-      ipAddress: auditData.ipAddress,
-      userAgent: auditData.userAgent,
-      status: auditData.status,
-      errorMessage: auditData.errorMessage,
-    });
-  } catch (error) {
-    console.error("[Database] Failed to log audit action:", error);
-  }
+  if (!db) return undefined;
+  return await db.insert(auditLogs).values(auditLog);
 }
 
-export async function getAuditLogs(filters?: {
-  userId?: number;
-  action?: string;
-  resourceType?: string;
-  startDate?: Date;
-  endDate?: Date;
-  limit?: number;
-  offset?: number;
-}) {
+export async function getAuditLogs(operatorId?: number, limit: number = 100) {
   const db = await getDb();
   if (!db) return [];
-
+  
   let query = db.select().from(auditLogs);
-
-  if (filters?.userId) {
-    query = query.where(eq(auditLogs.userId, filters.userId));
+  
+  if (operatorId) {
+    query = query.where(eq(auditLogs.operatorId, operatorId)) as any;
   }
-  if (filters?.action) {
-    query = query.where(eq(auditLogs.action, filters.action));
-  }
-  if (filters?.resourceType) {
-    query = query.where(eq(auditLogs.resourceType, filters.resourceType));
-  }
-
-  // Add ordering and pagination
-  query = query.orderBy(desc(auditLogs.createdAt));
-  if (filters?.limit) {
-    query = query.limit(filters.limit);
-  }
-  if (filters?.offset) {
-    query = query.offset(filters.offset);
-  }
-
-  return await query;
-}
-
-export async function getOperatorActivitySummary(userId: number, days: number = 7) {
-  const db = await getDb();
-  if (!db) return null;
-
-  const startDate = new Date();
-  startDate.setDate(startDate.getDate() - days);
-
-  const logs = await db
-    .select()
-    .from(auditLogs)
-    .where(and(eq(auditLogs.userId, userId), gte(auditLogs.createdAt, startDate)));
-
-  const actionCounts: Record<string, number> = {};
-  let successCount = 0;
-  let failureCount = 0;
-
-  logs.forEach((log) => {
-    actionCounts[log.action] = (actionCounts[log.action] || 0) + 1;
-    if (log.status === "success") successCount++;
-    else failureCount++;
-  });
-
-  return {
-    totalActions: logs.length,
-    successCount,
-    failureCount,
-    actionCounts,
-    lastActivity: logs[0]?.createdAt,
-  };
+  
+  return await (query as any).orderBy(desc(auditLogs.createdAt)).limit(limit);
 }
 
 // Notification queries
 export async function createNotification(notification: InsertNotification) {
   const db = await getDb();
-  if (!db) {
-    console.warn("[Database] Cannot create notification: database not available");
-    return;
-  }
-
-  try {
-    await db.insert(notifications).values(notification);
-  } catch (error) {
-    console.error("[Database] Failed to create notification:", error);
-  }
+  if (!db) return undefined;
+  return await db.insert(notifications).values(notification);
 }
 
-export async function getAdminNotifications(adminUserId: number, unreadOnly: boolean = false) {
+export async function getNotifications(limit: number = 50) {
   const db = await getDb();
   if (!db) return [];
+  return await db.select().from(notifications).orderBy(desc(notifications.createdAt)).limit(limit);
+}
 
-  let query = db.select().from(notifications).where(eq(notifications.userId, adminUserId));
-
+export async function getAdminNotifications(userId: number, unreadOnly?: boolean) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  let query = db.select().from(notifications);
+  
   if (unreadOnly) {
-    query = query.where(eq(notifications.isRead, false));
+    query = query.where(eq(notifications.isRead, false)) as any;
   }
-
-  return await query.orderBy(desc(notifications.createdAt)).limit(50);
+  
+  return await (query as any).orderBy(desc(notifications.createdAt)).limit(50);
 }
 
 export async function markNotificationAsRead(notificationId: number) {
   const db = await getDb();
   if (!db) return;
-
   await db.update(notifications).set({ isRead: true }).where(eq(notifications.id, notificationId));
 }
 
-export async function markAllNotificationsAsRead(adminUserId: number) {
+export async function markAllNotificationsAsRead(userId: number) {
   const db = await getDb();
   if (!db) return;
-
-  await db.update(notifications).set({ isRead: true }).where(eq(notifications.userId, adminUserId));
+  // Mark all notifications as read for this user
+  await db.update(notifications).set({ isRead: true }).where(eq(notifications.userId, userId));
 }
-
 
 // Operator metrics queries
-export async function upsertOperatorMetrics(userId: number, metrics: Partial<InsertOperatorMetrics>) {
+export async function createOperatorMetrics(metrics: InsertOperatorMetrics) {
   const db = await getDb();
-  if (!db) return;
-
-  try {
-    // For now, just insert new metrics
-    await db.insert(operatorMetrics).values({
-      userId,
-      ...metrics,
-    } as InsertOperatorMetrics);
-  } catch (error) {
-    console.error("[Database] Failed to upsert operator metrics:", error);
-  }
+  if (!db) return undefined;
+  return await db.insert(operatorMetrics).values(metrics);
 }
 
-export async function getOperatorMetricsForPeriod(userId: number, days: number = 7) {
+export async function getOperatorMetrics(operatorId: number) {
   const db = await getDb();
   if (!db) return [];
-
-  const startDate = new Date();
-  startDate.setDate(startDate.getDate() - days);
-
-  return await db
-    .select()
-    .from(operatorMetrics)
-    .where(and(eq(operatorMetrics.userId, userId), gte(operatorMetrics.date, startDate)))
-    .orderBy(desc(operatorMetrics.date));
-}
-
-export async function getOperatorPerformanceMetrics(userId: number, days: number = 7) {
-  const metrics = await getOperatorMetricsForPeriod(userId, days);
-
-  if (metrics.length === 0) {
-    return {
-      totalRecordings: 0,
-      averageProcessingTime: 0,
-      successRate: 100,
-      failedRecordings: 0,
-      totalUploads: 0,
-      totalDownloads: 0,
-    };
-  }
-
-  const totalRecordings = metrics.reduce((sum, m) => sum + (m.recordingsProcessed || 0), 0);
-  const totalProcessingTime = metrics.reduce((sum, m) => sum + (m.totalProcessingTime || 0), 0);
-  const averageProcessingTime = totalRecordings > 0 ? totalProcessingTime / totalRecordings : 0;
-  const avgSuccessRate =
-    metrics.reduce((sum, m) => sum + parseFloat(m.successRate?.toString() || "100"), 0) / metrics.length;
-  const failedRecordings = metrics.reduce((sum, m) => sum + (m.failedRecordings || 0), 0);
-  const totalUploads = metrics.reduce((sum, m) => sum + (m.uploadCount || 0), 0);
-  const totalDownloads = metrics.reduce((sum, m) => sum + (m.downloadCount || 0), 0);
-
-  return {
-    totalRecordings,
-    averageProcessingTime: Math.round(averageProcessingTime),
-    successRate: Math.round(avgSuccessRate * 100) / 100,
-    failedRecordings,
-    totalUploads,
-    totalDownloads,
-  };
+  return await db.select().from(operatorMetrics).where(eq(operatorMetrics.operatorId, operatorId));
 }
 
 // Scheduled reports queries
 export async function createScheduledReport(report: InsertScheduledReport) {
   const db = await getDb();
-  if (!db) return;
-
-  try {
-    await db.insert(scheduledReports).values(report);
-  } catch (error) {
-    console.error("[Database] Failed to create scheduled report:", error);
-  }
+  if (!db) return undefined;
+  return await db.insert(scheduledReports).values(report);
 }
 
-export async function getScheduledReports(adminUserId?: number) {
+export async function getScheduledReports() {
   const db = await getDb();
   if (!db) return [];
-
-  let query = db.select().from(scheduledReports).where(eq(scheduledReports.isActive, true));
-
-  if (adminUserId) {
-    query = query.where(eq(scheduledReports.adminUserId, adminUserId));
-  }
-
-  return await query.orderBy(desc(scheduledReports.nextSendAt));
-}
-
-export async function updateScheduledReportSentTime(reportId: number) {
-  const db = await getDb();
-  if (!db) return;
-
-  const now = new Date();
-  const nextSendAt = new Date(now);
-  nextSendAt.setDate(nextSendAt.getDate() + 7); // Default to weekly
-
-  await db
-    .update(scheduledReports)
-    .set({
-      lastSentAt: now,
-      nextSendAt,
-    })
-    .where(eq(scheduledReports.id, reportId));
+  return await db.select().from(scheduledReports);
 }

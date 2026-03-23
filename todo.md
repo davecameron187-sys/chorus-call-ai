@@ -352,3 +352,13 @@
 - [ ] Test upload with MP3 files
 - [ ] Test upload with large files (>20MB)
 - [ ] Deploy fix to production
+
+
+## Phase 39: Fix Processing Pipeline and Duplicate Detection
+- [ ] Debug processRecording function to identify failures
+- [ ] Fix async processing pipeline
+- [ ] Implement file hash-based duplicate detection
+- [ ] Add duplicate upload warning message
+- [ ] Test processing completes successfully
+- [ ] Test duplicate detection works
+- [ ] Deploy fixes to production
