@@ -26,6 +26,7 @@ import OperatorLinks from "./pages/OperatorLinks";
 import AdminOperatorDashboard from "./pages/AdminOperatorDashboard";
 import AdminEnhancedDashboard from "./pages/AdminEnhancedDashboard";
 import OperatorPerformanceDashboard from "./pages/OperatorPerformanceDashboard";
+import OnboardingGuide from "./pages/OnboardingGuide";
 
 function Router() {
   // make sure to consider if you need authentication for certain routes
@@ -53,6 +54,7 @@ function Router() {
       <Route path="/retention-policies" component={RetentionPolicies} />
       <Route path="/compliance-reports" component={ComplianceReports} />
       <Route path="/rate-limit-monitoring" component={RateLimitMonitoring} />
+      <Route path="/onboarding" component={OnboardingGuide} />
       <Route path="/404" component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />

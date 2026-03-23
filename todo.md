@@ -326,3 +326,17 @@
 - [ ] Create anomaly detection dashboard
 - [ ] Test all three features
 - [ ] Deploy to production
+
+
+## Phase 37: Chunked Upload, Progress Indicators, and Onboarding Guide
+- [x] Implement chunked/multipart file upload service (chunkedUploadService.ts)
+- [x] Create upload progress tracking with percentage and time estimates
+- [x] Implement processing time estimates based on file size
+- [x] Create operator onboarding guide page (/onboarding)
+- [x] Add quick start section with 3-step guide
+- [x] Create comprehensive FAQ section
+- [x] Add feature overview and detailed guides
+- [ ] Integrate chunked upload into Dashboard UI
+- [ ] Test chunked upload with large files
+- [ ] Test progress indicators
+- [ ] Deploy to production
