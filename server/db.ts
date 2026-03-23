@@ -88,10 +88,41 @@ export async function getUserByOpenId(openId: string) {
 export async function createRecording(recording: InsertRecording): Promise<Recording> {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
-  const result = await db.insert(recordings).values(recording);
-  const id = result.insertId as number;
-  const rows = await db.select().from(recordings).where(eq(recordings.id, id)).limit(1);
-  return rows[0]!;
+  
+  try {
+    const result = await db.insert(recordings).values(recording);
+    
+    // Get the inserted ID - try different approaches for compatibility
+    let id: number | undefined;
+    
+    if (result.insertId) {
+      id = typeof result.insertId === 'bigint' ? Number(result.insertId) : result.insertId as number;
+    }
+    
+    if (!id) {
+      // Fallback: query the most recent record for this user
+      const rows = await db.select()
+        .from(recordings)
+        .where(eq(recordings.userId, recording.userId))
+        .orderBy(desc(recordings.uploadedAt))
+        .limit(1);
+      
+      if (rows[0]) {
+        return rows[0];
+      }
+      throw new Error("Failed to retrieve inserted recording");
+    }
+    
+    // Query by ID
+    const rows = await db.select().from(recordings).where(eq(recordings.id, id)).limit(1);
+    if (!rows[0]) {
+      throw new Error(`Recording with ID ${id} not found after insertion`);
+    }
+    return rows[0];
+  } catch (error) {
+    console.error("[DB] Error creating recording:", error);
+    throw error;
+  }
 }
 
 export async function getRecordingById(id: number) {
