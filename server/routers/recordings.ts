@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { publicProcedure, publicProcedure, router } from "../_core/trpc";
+import { publicProcedure, router } from "../_core/trpc";
 import { storagePut } from "../storage";
 import {
   createRecording,
@@ -138,6 +138,9 @@ export const recordingsRouter = router({
       })
     )
     .mutation(async ({ input, ctx }) => {
+      if (!ctx.user) {
+        throw new Error("User not authenticated");
+      }
       const userId = ctx.user.id;
       const fileKey = generateFileKey(userId, input.fileName);
 

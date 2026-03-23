@@ -7,6 +7,7 @@ import { Loader2, Upload, FileAudio, Home, TrendingUp, Users, Zap, CheckCircle2,
 import { toast } from "sonner";
 import { PieChart as RechartsPie, Pie, Cell, ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend } from "recharts";
 import { useState, useRef } from "react";
+import React from "react";
 
 export default function Dashboard() {
   const { user, isAuthenticated } = useAuth();
@@ -15,6 +16,25 @@ export default function Dashboard() {
   const [selectedRecordingId, setSelectedRecordingId] = useState<number | null>(null);
   const [dragActive, setDragActive] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // Prevent browser default drag behavior globally
+  React.useEffect(() => {
+    const preventDefaults = (e: DragEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+    };
+
+    const events = ['dragenter', 'dragover', 'dragleave', 'drop'];
+    events.forEach(eventName => {
+      document.addEventListener(eventName, preventDefaults, false);
+    });
+
+    return () => {
+      events.forEach(eventName => {
+        document.removeEventListener(eventName, preventDefaults, false);
+      });
+    };
+  }, []);
 
   // Fetch recordings
   const { data: recordings, isLoading: recordingsLoading, refetch } = trpc.recordings.list.useQuery();
