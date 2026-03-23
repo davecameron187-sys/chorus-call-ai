@@ -23,16 +23,19 @@ export async function createContext(
     // Authentication is optional for public procedures.
     // Create a default anonymous user for public access
     try {
-      await db.upsertUser({
+      const anonUser = await db.upsertUser({
         openId: "anonymous-public-user",
         name: "Anonymous User",
         email: null,
         loginMethod: "public",
       });
-      user = await db.getUserByOpenId("anonymous-public-user");
+      user = anonUser || (await db.getUserByOpenId("anonymous-public-user"));
+      if (!user) {
+        console.warn("[Context] Anonymous user not found after creation");
+      }
       isAuthenticated = false;
     } catch (anonError) {
-      console.warn("[Context] Failed to create anonymous user:", anonError);
+      console.error("[Context] Failed to create anonymous user:", anonError);
       user = null;
       isAuthenticated = false;
     }

@@ -1,0 +1,9 @@
+{
+  "query": "ALTER TABLE users DROP COLUMN IF EXISTS operatorType;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2h457xAgLtxN22J.983dae25421b --database H8LCZV366VbpDWtDjprtb4 --execute ALTER TABLE users DROP COLUMN IF EXISTS operatorType;",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 112
+}
