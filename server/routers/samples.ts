@@ -41,6 +41,7 @@ const SAMPLE_RECORDINGS = [
   },
 ];
 
+// Samples router for testing AI features
 export const samplesRouter = router({
   /**
    * Get list of available sample recordings
